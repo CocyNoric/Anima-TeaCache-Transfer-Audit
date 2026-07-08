@@ -73,7 +73,7 @@ Latest CFG=1 correlation summary:
 | raw noisy latent | 0.5337 | -0.0051 | 0.7211 | 0.8495 |
 | timestep | 0.7720 | 0.0135 | 0.8190 | 0.8337 |
 | embedded timestep | 0.4696 | 0.0411 | 0.8420 | 0.7845 |
-| `temb` | 0.7260 | 0.0704 | 0.8293 | 0.7440 |
+| temb | 0.7260 | 0.0704 | 0.8293 | 0.7440 |
 | timestep-embedding modulated noisy input | 0.7453 | 0.0552 | 0.7657 | 0.7251 |
 
 ### Target: block-stack residual

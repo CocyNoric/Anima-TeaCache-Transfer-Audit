@@ -1,0 +1,4129 @@
+{
+  "generation_config": {
+    "prompt": "newest, best quality, masterpiece, highres, absurdres, score_7,1girl,solo,black short hair with two side up,pink-to-purple gradient eyes,blush,wearing a soft cream-colored apron over a sage green dress,a woven sun hat with a ribbon,holding a watering can,standing among shelves of blooming flowers,gentle peaceful smile,looking slightly down at a potted rose,foreground large out-of-focus hydrangea blooms and fallen petals heavily blurred with soft floral bokeh,middle ground the girl sharply detailed,her apron,flowers,and serene expression crisp,background a sunlit greenhouse with vines hanging from the ceiling dissolved into warm green haze,translucent layered garden vellum,overlapping faded flower and watering can sketches,soft morning sunlight,sage green,cream white,and soft lavender palette,translucent vellum paper collage style. A gentle flower shop girl tends to her blooming treasures,her two-side-up black hair peeking from under her sun hat. The blurred hydrangeas in front create a lush depth,while her sharp figure radiates quiet kindness,and the greenhouse fades into a sunlit dream. Layered vellum and floral sketches craft a serene,wholesome,and enchantingly peaceful atmosphere",
+    "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, sepia, bad anatomy, bad proportions, multiple fingers, extra leg, third leg",
+    "num_inference_steps": 30,
+    "guidance_scale": 4.5,
+    "seed": 12123,
+    "width": 864,
+    "height": 1536
+  },
+  "image_path": "D:\\workspace\\Anima-TeaCache\\output\\output_timestep_l1_signals_1.png",
+  "plot_path": "D:\\workspace\\Anima-TeaCache\\output\\timestep_l1_signals_1.png",
+  "signal_keys": [
+    "model_output",
+    "raw_noisy_latent",
+    "patch_noisy_token",
+    "raw_timestep",
+    "temb",
+    "embedded_timestep",
+    "text_embedding",
+    "time_embedding_modulated_noisy_input"
+  ],
+  "records": [
+    {
+      "call_index": 0,
+      "step_index": 0,
+      "step_number": 1,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": null,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": null,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": null,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": null,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": null,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": null,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": null,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": null,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 1,
+      "step_index": 0,
+      "step_number": 1,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": null,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": null,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": null,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": null,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": null,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": null,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": null,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": null,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 2,
+      "step_index": 1,
+      "step_number": 2,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.15344588458538055,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.01913628540933132,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.023731980472803116,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.01171875,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.002503469353541732,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0008996453834697604,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.025928445160388947,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 3,
+      "step_index": 1,
+      "step_number": 2,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.47730231285095215,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.01913628540933132,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.023731980472803116,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.01171875,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.002503469353541732,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0008996453834697604,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.025928445160388947,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 4,
+      "step_index": 2,
+      "step_number": 3,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.18453249335289001,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.015240798704326153,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.01814534142613411,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.011857707053422928,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0028379398863762617,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.000946920074056834,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02385605499148369,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 5,
+      "step_index": 2,
+      "step_number": 3,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.45892706513404846,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.015240798704326153,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.01814534142613411,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.011857707053422928,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0028379398863762617,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.000946920074056834,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02385605499148369,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 6,
+      "step_index": 3,
+      "step_number": 4,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.10601357370615005,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.015594342723488808,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.018496308475732803,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.012000000104308128,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.002689020475372672,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0008610332733951509,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02349984087049961,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 7,
+      "step_index": 3,
+      "step_number": 4,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.23963236808776855,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.015594342723488808,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.018496308475732803,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.012000000104308128,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.002689020475372672,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0008610332733951509,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02349984087049961,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 8,
+      "step_index": 4,
+      "step_number": 5,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.07861626148223877,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.015712762251496315,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.018054267391562462,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.012145749293267727,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0025175746995955706,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0008901815745048225,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.0219096802175045,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 9,
+      "step_index": 4,
+      "step_number": 5,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.15270860493183136,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.015712762251496315,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.018054267391562462,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.012145749293267727,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0025175746995955706,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0008901815745048225,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.0219096802175045,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 10,
+      "step_index": 5,
+      "step_number": 6,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.04128429666161537,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.01638316735625267,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.01890132762491703,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.016393441706895828,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.00405529048293829,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0012065459741279483,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.027663417160511017,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 11,
+      "step_index": 5,
+      "step_number": 6,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.07650066912174225,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.01638316735625267,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.01890132762491703,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.016393441706895828,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.00405529048293829,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0012065459741279483,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.027663417160511017,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 12,
+      "step_index": 6,
+      "step_number": 7,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02764287032186985,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.01757500320672989,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.020416906103491783,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.012500000186264515,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.002386762760579586,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0008979440899565816,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.021078016608953476,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 13,
+      "step_index": 6,
+      "step_number": 7,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.03478613868355751,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.01757500320672989,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.020416906103491783,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.012500000186264515,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.002386762760579586,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0008979440899565816,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.021078016608953476,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 14,
+      "step_index": 7,
+      "step_number": 8,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.03434004634618759,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.01883869618177414,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.021829916164278984,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.02109704725444317,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0037321075797080994,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0014623382594436407,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.026896048337221146,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 15,
+      "step_index": 7,
+      "step_number": 8,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.04282774403691292,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.01883869618177414,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.021829916164278984,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.02109704725444317,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0037321075797080994,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0014623382594436407,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.026896048337221146,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 16,
+      "step_index": 8,
+      "step_number": 9,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.028854545205831528,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.02038618177175522,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.02365995943546295,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.017241379246115685,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.003550594672560692,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0011984038865193725,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.026458727195858955,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 17,
+      "step_index": 8,
+      "step_number": 9,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.036387763917446136,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.02038618177175522,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.02365995943546295,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.017241379246115685,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.003550594672560692,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0011984038865193725,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.026458727195858955,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 18,
+      "step_index": 9,
+      "step_number": 10,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02913949079811573,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.02192692458629608,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.025446781888604164,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.017543859779834747,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.002956918440759182,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.001199850463308394,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02406322956085205,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 19,
+      "step_index": 9,
+      "step_number": 10,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.03796056658029556,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.02192692458629608,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.025446781888604164,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.017543859779834747,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.002956918440759182,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.001199850463308394,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02406322956085205,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 20,
+      "step_index": 10,
+      "step_number": 11,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.030494840815663338,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.02367178164422512,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.027437575161457062,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.0223214291036129,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004262499511241913,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0014824246754869819,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02911410853266716,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 21,
+      "step_index": 10,
+      "step_number": 11,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.04286923632025719,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.02367178164422512,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.027437575161457062,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.0223214291036129,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004262499511241913,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0014824246754869819,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02911410853266716,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 22,
+      "step_index": 11,
+      "step_number": 12,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.026790868490934372,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.025691313669085503,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.029680142179131508,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.01826483942568302,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0030529038049280643,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0012011014623567462,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02396603487432003,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 23,
+      "step_index": 11,
+      "step_number": 12,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.04212598875164986,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.025691313669085503,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.029680142179131508,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.01826483942568302,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0030529038049280643,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0012011014623567462,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02396603487432003,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 24,
+      "step_index": 12,
+      "step_number": 13,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.024397073313593864,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.027690663933753967,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.031878501176834106,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.023255813866853714,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0037931022234261036,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0014969409676268697,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02788202092051506,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 25,
+      "step_index": 12,
+      "step_number": 13,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.026913359761238098,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.027690663933753967,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.031878501176834106,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.023255813866853714,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0037931022234261036,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0014969409676268697,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02788202092051506,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 26,
+      "step_index": 13,
+      "step_number": 14,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02755911648273468,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.030259322375059128,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.0347384512424469,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.02857142873108387,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.003930583130568266,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0017746221274137497,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.028415696695446968,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 27,
+      "step_index": 13,
+      "step_number": 14,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.037931282073259354,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.030259322375059128,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.0347384512424469,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.02857142873108387,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.003930583130568266,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0017746221274137497,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.028415696695446968,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 28,
+      "step_index": 14,
+      "step_number": 15,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.025204388424754143,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.032877638936042786,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.03743195906281471,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.02450980432331562,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004035696387290955,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0014909864403307438,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02940729632973671,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 29,
+      "step_index": 14,
+      "step_number": 15,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.03455701470375061,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.032877638936042786,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.03743195906281471,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.02450980432331562,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004035696387290955,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0014909864403307438,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02940729632973671,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 30,
+      "step_index": 15,
+      "step_number": 16,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02387084625661373,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.03573494032025337,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.04044058918952942,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.030150754377245903,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004205825738608837,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0017686750506982207,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.031343959271907806,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 31,
+      "step_index": 15,
+      "step_number": 16,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02980911172926426,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.03573494032025337,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.04044058918952942,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.030150754377245903,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004205825738608837,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0017686750506982207,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.031343959271907806,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 32,
+      "step_index": 16,
+      "step_number": 17,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.025887232273817062,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.03926655650138855,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.04408056661486626,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.041450776159763336,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0056642103008925915,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002387367421761155,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.03495851159095764,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 33,
+      "step_index": 16,
+      "step_number": 17,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.03465622663497925,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.03926655650138855,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.04408056661486626,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.041450776159763336,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0056642103008925915,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002387367421761155,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.03495851159095764,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 34,
+      "step_index": 17,
+      "step_number": 18,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.020966466516256332,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.043073974549770355,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.0477038249373436,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.037837836891412735,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004580977372825146,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0020709997043013573,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.035435911267995834,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 35,
+      "step_index": 17,
+      "step_number": 18,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.024945052340626717,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.043073974549770355,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.0477038249373436,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.037837836891412735,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004580977372825146,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0020709997043013573,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.035435911267995834,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 36,
+      "step_index": 18,
+      "step_number": 19,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02236282452940941,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.04759068042039871,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.0521266795694828,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.03932584449648857,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0044991374015808105,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002058659913018346,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.04024948552250862,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 37,
+      "step_index": 18,
+      "step_number": 19,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.025622041895985603,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.04759068042039871,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.0521266795694828,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.03932584449648857,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.0044991374015808105,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002058659913018346,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.04024948552250862,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 38,
+      "step_index": 19,
+      "step_number": 20,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02115372195839882,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.05267713591456413,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.057020675390958786,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.046783626079559326,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004821105394512415,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002392746275290847,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.044482775032520294,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 39,
+      "step_index": 19,
+      "step_number": 20,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.024879558011889458,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.05267713591456413,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.057020675390958786,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.046783626079559326,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.004821105394512415,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002392746275290847,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.044482775032520294,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 40,
+      "step_index": 20,
+      "step_number": 21,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.020654764026403427,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.05892243608832359,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.06278152018785477,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.05521472543478012,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.005534530617296696,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002646803157404065,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.05152415856719017,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 41,
+      "step_index": 20,
+      "step_number": 21,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02226220816373825,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.05892243608832359,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.06278152018785477,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.05521472543478012,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.005534530617296696,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002646803157404065,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.05152415856719017,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 42,
+      "step_index": 21,
+      "step_number": 22,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02236029878258705,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.06606485694646835,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.06916587799787521,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.06493506580591202,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.006738186813890934,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0029006516560912132,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.06194302812218666,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 43,
+      "step_index": 21,
+      "step_number": 22,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.023254184052348137,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.06606485694646835,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.06916587799787521,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.06493506580591202,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.006738186813890934,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0029006516560912132,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.06194302812218666,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 44,
+      "step_index": 22,
+      "step_number": 23,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.025482242926955223,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.07401466369628906,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.07598519325256348,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.0763888880610466,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.00721454992890358,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.00317655922845006,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.07296007871627808,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 45,
+      "step_index": 22,
+      "step_number": 23,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02619975619018078,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.07401466369628906,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.07598519325256348,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.0763888880610466,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.00721454992890358,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.00317655922845006,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.07296007871627808,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 46,
+      "step_index": 23,
+      "step_number": 24,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.026962870731949806,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.08345998078584671,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.08387541025876999,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.07894736528396606,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.007410254795104265,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002998558571562171,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.08901049941778183,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 47,
+      "step_index": 23,
+      "step_number": 24,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.02746085822582245,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.08345998078584671,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.08387541025876999,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.07894736528396606,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.007410254795104265,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.002998558571562171,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.08901049941778183,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 48,
+      "step_index": 24,
+      "step_number": 25,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.03232186660170555,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.09377191215753555,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.09233195334672928,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.1061224490404129,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.008864317089319229,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0037036421708762646,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.10715420544147491,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 49,
+      "step_index": 24,
+      "step_number": 25,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.03273387253284454,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.09377191215753555,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.09233195334672928,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.1061224490404129,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.008864317089319229,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.0037036421708762646,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.10715420544147491,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 50,
+      "step_index": 25,
+      "step_number": 26,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.035070810467004776,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.10585736483335495,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.10201720893383026,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.11872146278619766,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.00998764205724001,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.003675248473882675,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.128361314535141,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 51,
+      "step_index": 25,
+      "step_number": 26,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.03502544388175011,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.10585736483335495,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.10201720893383026,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.11872146278619766,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.00998764205724001,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.003675248473882675,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.128361314535141,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 52,
+      "step_index": 26,
+      "step_number": 27,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.0440840944647789,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.11897896975278854,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.11281811445951462,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.1606217622756958,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.012809501960873604,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.004307829309254885,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.1572139859199524,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 53,
+      "step_index": 26,
+      "step_number": 27,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.04351041465997696,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.11897896975278854,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.11281811445951462,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.1606217622756958,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.012809501960873604,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.004307829309254885,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.1572139859199524,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 54,
+      "step_index": 27,
+      "step_number": 28,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.05633990094065666,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.13210712373256683,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.1237909123301506,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.20987653732299805,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.015446525998413563,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.004667060449719429,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.1936013251543045,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 55,
+      "step_index": 27,
+      "step_number": 28,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.055921509861946106,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.13210712373256683,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.1237909123301506,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.20987653732299805,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.015446525998413563,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.004667060449719429,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.1936013251543045,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 56,
+      "step_index": 28,
+      "step_number": 29,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.08273601531982422,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.144227996468544,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.1347762942314148,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.296875,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.02044554427266121,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.005172327160835266,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.25256189703941345,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 57,
+      "step_index": 28,
+      "step_number": 29,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.08149877935647964,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.144227996468544,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.1347762942314148,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.296875,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.02044554427266121,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.005172327160835266,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.25256189703941345,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 58,
+      "step_index": 29,
+      "step_number": 30,
+      "num_steps": 30,
+      "condition_index": 0,
+      "condition_number": 1,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.15801741182804108,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.15231576561927795,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.14336484670639038,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.46388885378837585,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.027294427156448364,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.005487320479005575,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.33283883333206177,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    },
+    {
+      "call_index": 59,
+      "step_index": 29,
+      "step_number": 30,
+      "num_steps": 30,
+      "condition_index": 1,
+      "condition_number": 2,
+      "num_conditions": 2,
+      "model_output_rel_l1": 0.15646736323833466,
+      "model_output_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "raw_noisy_latent_rel_l1": 0.15231576561927795,
+      "raw_noisy_latent_shape": [
+        1,
+        16,
+        1,
+        192,
+        108
+      ],
+      "patch_noisy_token_rel_l1": 0.14336484670639038,
+      "patch_noisy_token_shape": [
+        1,
+        5184,
+        2048
+      ],
+      "raw_timestep_rel_l1": 0.46388885378837585,
+      "raw_timestep_shape": [
+        1
+      ],
+      "temb_rel_l1": 0.027294427156448364,
+      "temb_shape": [
+        1,
+        6144
+      ],
+      "embedded_timestep_rel_l1": 0.005487320479005575,
+      "embedded_timestep_shape": [
+        1,
+        2048
+      ],
+      "text_embedding_rel_l1": 0.0,
+      "text_embedding_shape": [
+        1,
+        512,
+        1024
+      ],
+      "time_embedding_modulated_noisy_input_rel_l1": 0.33283883333206177,
+      "time_embedding_modulated_noisy_input_shape": [
+        1,
+        5184,
+        2048
+      ]
+    }
+  ],
+  "per_step": [
+    {
+      "step_number": 1,
+      "step_fraction": 0.03333333333333333,
+      "model_output_rel_l1": null,
+      "raw_noisy_latent_rel_l1": null,
+      "patch_noisy_token_rel_l1": null,
+      "raw_timestep_rel_l1": null,
+      "temb_rel_l1": null,
+      "embedded_timestep_rel_l1": null,
+      "text_embedding_rel_l1": null,
+      "time_embedding_modulated_noisy_input_rel_l1": null
+    },
+    {
+      "step_number": 2,
+      "step_fraction": 0.06666666666666667,
+      "model_output_rel_l1": 0.31537409871816635,
+      "raw_noisy_latent_rel_l1": 0.01913628540933132,
+      "patch_noisy_token_rel_l1": 0.023731980472803116,
+      "raw_timestep_rel_l1": 0.01171875,
+      "temb_rel_l1": 0.002503469353541732,
+      "embedded_timestep_rel_l1": 0.0008996453834697604,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.025928445160388947
+    },
+    {
+      "step_number": 3,
+      "step_fraction": 0.1,
+      "model_output_rel_l1": 0.32172977924346924,
+      "raw_noisy_latent_rel_l1": 0.015240798704326153,
+      "patch_noisy_token_rel_l1": 0.01814534142613411,
+      "raw_timestep_rel_l1": 0.011857707053422928,
+      "temb_rel_l1": 0.0028379398863762617,
+      "embedded_timestep_rel_l1": 0.000946920074056834,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02385605499148369
+    },
+    {
+      "step_number": 4,
+      "step_fraction": 0.13333333333333333,
+      "model_output_rel_l1": 0.1728229708969593,
+      "raw_noisy_latent_rel_l1": 0.015594342723488808,
+      "patch_noisy_token_rel_l1": 0.018496308475732803,
+      "raw_timestep_rel_l1": 0.012000000104308128,
+      "temb_rel_l1": 0.002689020475372672,
+      "embedded_timestep_rel_l1": 0.0008610332733951509,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02349984087049961
+    },
+    {
+      "step_number": 5,
+      "step_fraction": 0.16666666666666666,
+      "model_output_rel_l1": 0.11566243320703506,
+      "raw_noisy_latent_rel_l1": 0.015712762251496315,
+      "patch_noisy_token_rel_l1": 0.018054267391562462,
+      "raw_timestep_rel_l1": 0.012145749293267727,
+      "temb_rel_l1": 0.0025175746995955706,
+      "embedded_timestep_rel_l1": 0.0008901815745048225,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.0219096802175045
+    },
+    {
+      "step_number": 6,
+      "step_fraction": 0.2,
+      "model_output_rel_l1": 0.05889248289167881,
+      "raw_noisy_latent_rel_l1": 0.01638316735625267,
+      "patch_noisy_token_rel_l1": 0.01890132762491703,
+      "raw_timestep_rel_l1": 0.016393441706895828,
+      "temb_rel_l1": 0.00405529048293829,
+      "embedded_timestep_rel_l1": 0.0012065459741279483,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.027663417160511017
+    },
+    {
+      "step_number": 7,
+      "step_fraction": 0.23333333333333334,
+      "model_output_rel_l1": 0.03121450450271368,
+      "raw_noisy_latent_rel_l1": 0.01757500320672989,
+      "patch_noisy_token_rel_l1": 0.020416906103491783,
+      "raw_timestep_rel_l1": 0.012500000186264515,
+      "temb_rel_l1": 0.002386762760579586,
+      "embedded_timestep_rel_l1": 0.0008979440899565816,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.021078016608953476
+    },
+    {
+      "step_number": 8,
+      "step_fraction": 0.26666666666666666,
+      "model_output_rel_l1": 0.038583895191550255,
+      "raw_noisy_latent_rel_l1": 0.01883869618177414,
+      "patch_noisy_token_rel_l1": 0.021829916164278984,
+      "raw_timestep_rel_l1": 0.02109704725444317,
+      "temb_rel_l1": 0.0037321075797080994,
+      "embedded_timestep_rel_l1": 0.0014623382594436407,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.026896048337221146
+    },
+    {
+      "step_number": 9,
+      "step_fraction": 0.3,
+      "model_output_rel_l1": 0.03262115456163883,
+      "raw_noisy_latent_rel_l1": 0.02038618177175522,
+      "patch_noisy_token_rel_l1": 0.02365995943546295,
+      "raw_timestep_rel_l1": 0.017241379246115685,
+      "temb_rel_l1": 0.003550594672560692,
+      "embedded_timestep_rel_l1": 0.0011984038865193725,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.026458727195858955
+    },
+    {
+      "step_number": 10,
+      "step_fraction": 0.3333333333333333,
+      "model_output_rel_l1": 0.033550028689205647,
+      "raw_noisy_latent_rel_l1": 0.02192692458629608,
+      "patch_noisy_token_rel_l1": 0.025446781888604164,
+      "raw_timestep_rel_l1": 0.017543859779834747,
+      "temb_rel_l1": 0.002956918440759182,
+      "embedded_timestep_rel_l1": 0.001199850463308394,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02406322956085205
+    },
+    {
+      "step_number": 11,
+      "step_fraction": 0.36666666666666664,
+      "model_output_rel_l1": 0.03668203856796026,
+      "raw_noisy_latent_rel_l1": 0.02367178164422512,
+      "patch_noisy_token_rel_l1": 0.027437575161457062,
+      "raw_timestep_rel_l1": 0.0223214291036129,
+      "temb_rel_l1": 0.004262499511241913,
+      "embedded_timestep_rel_l1": 0.0014824246754869819,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02911410853266716
+    },
+    {
+      "step_number": 12,
+      "step_fraction": 0.4,
+      "model_output_rel_l1": 0.034458428621292114,
+      "raw_noisy_latent_rel_l1": 0.025691313669085503,
+      "patch_noisy_token_rel_l1": 0.029680142179131508,
+      "raw_timestep_rel_l1": 0.01826483942568302,
+      "temb_rel_l1": 0.0030529038049280643,
+      "embedded_timestep_rel_l1": 0.0012011014623567462,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02396603487432003
+    },
+    {
+      "step_number": 13,
+      "step_fraction": 0.43333333333333335,
+      "model_output_rel_l1": 0.02565521653741598,
+      "raw_noisy_latent_rel_l1": 0.027690663933753967,
+      "patch_noisy_token_rel_l1": 0.031878501176834106,
+      "raw_timestep_rel_l1": 0.023255813866853714,
+      "temb_rel_l1": 0.0037931022234261036,
+      "embedded_timestep_rel_l1": 0.0014969409676268697,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02788202092051506
+    },
+    {
+      "step_number": 14,
+      "step_fraction": 0.4666666666666667,
+      "model_output_rel_l1": 0.03274519927799702,
+      "raw_noisy_latent_rel_l1": 0.030259322375059128,
+      "patch_noisy_token_rel_l1": 0.0347384512424469,
+      "raw_timestep_rel_l1": 0.02857142873108387,
+      "temb_rel_l1": 0.003930583130568266,
+      "embedded_timestep_rel_l1": 0.0017746221274137497,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.028415696695446968
+    },
+    {
+      "step_number": 15,
+      "step_fraction": 0.5,
+      "model_output_rel_l1": 0.029880701564252377,
+      "raw_noisy_latent_rel_l1": 0.032877638936042786,
+      "patch_noisy_token_rel_l1": 0.03743195906281471,
+      "raw_timestep_rel_l1": 0.02450980432331562,
+      "temb_rel_l1": 0.004035696387290955,
+      "embedded_timestep_rel_l1": 0.0014909864403307438,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.02940729632973671
+    },
+    {
+      "step_number": 16,
+      "step_fraction": 0.5333333333333333,
+      "model_output_rel_l1": 0.026839978992938995,
+      "raw_noisy_latent_rel_l1": 0.03573494032025337,
+      "patch_noisy_token_rel_l1": 0.04044058918952942,
+      "raw_timestep_rel_l1": 0.030150754377245903,
+      "temb_rel_l1": 0.004205825738608837,
+      "embedded_timestep_rel_l1": 0.0017686750506982207,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.031343959271907806
+    },
+    {
+      "step_number": 17,
+      "step_fraction": 0.5666666666666667,
+      "model_output_rel_l1": 0.030271729454398155,
+      "raw_noisy_latent_rel_l1": 0.03926655650138855,
+      "patch_noisy_token_rel_l1": 0.04408056661486626,
+      "raw_timestep_rel_l1": 0.041450776159763336,
+      "temb_rel_l1": 0.0056642103008925915,
+      "embedded_timestep_rel_l1": 0.002387367421761155,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.03495851159095764
+    },
+    {
+      "step_number": 18,
+      "step_fraction": 0.6,
+      "model_output_rel_l1": 0.022955759428441525,
+      "raw_noisy_latent_rel_l1": 0.043073974549770355,
+      "patch_noisy_token_rel_l1": 0.0477038249373436,
+      "raw_timestep_rel_l1": 0.037837836891412735,
+      "temb_rel_l1": 0.004580977372825146,
+      "embedded_timestep_rel_l1": 0.0020709997043013573,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.035435911267995834
+    },
+    {
+      "step_number": 19,
+      "step_fraction": 0.6333333333333333,
+      "model_output_rel_l1": 0.023992433212697506,
+      "raw_noisy_latent_rel_l1": 0.04759068042039871,
+      "patch_noisy_token_rel_l1": 0.0521266795694828,
+      "raw_timestep_rel_l1": 0.03932584449648857,
+      "temb_rel_l1": 0.0044991374015808105,
+      "embedded_timestep_rel_l1": 0.002058659913018346,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.04024948552250862
+    },
+    {
+      "step_number": 20,
+      "step_fraction": 0.6666666666666666,
+      "model_output_rel_l1": 0.02301663998514414,
+      "raw_noisy_latent_rel_l1": 0.05267713591456413,
+      "patch_noisy_token_rel_l1": 0.057020675390958786,
+      "raw_timestep_rel_l1": 0.046783626079559326,
+      "temb_rel_l1": 0.004821105394512415,
+      "embedded_timestep_rel_l1": 0.002392746275290847,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.044482775032520294
+    },
+    {
+      "step_number": 21,
+      "step_fraction": 0.7,
+      "model_output_rel_l1": 0.02145848609507084,
+      "raw_noisy_latent_rel_l1": 0.05892243608832359,
+      "patch_noisy_token_rel_l1": 0.06278152018785477,
+      "raw_timestep_rel_l1": 0.05521472543478012,
+      "temb_rel_l1": 0.005534530617296696,
+      "embedded_timestep_rel_l1": 0.002646803157404065,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.05152415856719017
+    },
+    {
+      "step_number": 22,
+      "step_fraction": 0.7333333333333333,
+      "model_output_rel_l1": 0.022807241417467594,
+      "raw_noisy_latent_rel_l1": 0.06606485694646835,
+      "patch_noisy_token_rel_l1": 0.06916587799787521,
+      "raw_timestep_rel_l1": 0.06493506580591202,
+      "temb_rel_l1": 0.006738186813890934,
+      "embedded_timestep_rel_l1": 0.0029006516560912132,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.06194302812218666
+    },
+    {
+      "step_number": 23,
+      "step_fraction": 0.7666666666666667,
+      "model_output_rel_l1": 0.025840999558568,
+      "raw_noisy_latent_rel_l1": 0.07401466369628906,
+      "patch_noisy_token_rel_l1": 0.07598519325256348,
+      "raw_timestep_rel_l1": 0.0763888880610466,
+      "temb_rel_l1": 0.00721454992890358,
+      "embedded_timestep_rel_l1": 0.00317655922845006,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.07296007871627808
+    },
+    {
+      "step_number": 24,
+      "step_fraction": 0.8,
+      "model_output_rel_l1": 0.027211864478886127,
+      "raw_noisy_latent_rel_l1": 0.08345998078584671,
+      "patch_noisy_token_rel_l1": 0.08387541025876999,
+      "raw_timestep_rel_l1": 0.07894736528396606,
+      "temb_rel_l1": 0.007410254795104265,
+      "embedded_timestep_rel_l1": 0.002998558571562171,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.08901049941778183
+    },
+    {
+      "step_number": 25,
+      "step_fraction": 0.8333333333333334,
+      "model_output_rel_l1": 0.03252786956727505,
+      "raw_noisy_latent_rel_l1": 0.09377191215753555,
+      "patch_noisy_token_rel_l1": 0.09233195334672928,
+      "raw_timestep_rel_l1": 0.1061224490404129,
+      "temb_rel_l1": 0.008864317089319229,
+      "embedded_timestep_rel_l1": 0.0037036421708762646,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.10715420544147491
+    },
+    {
+      "step_number": 26,
+      "step_fraction": 0.8666666666666667,
+      "model_output_rel_l1": 0.03504812717437744,
+      "raw_noisy_latent_rel_l1": 0.10585736483335495,
+      "patch_noisy_token_rel_l1": 0.10201720893383026,
+      "raw_timestep_rel_l1": 0.11872146278619766,
+      "temb_rel_l1": 0.00998764205724001,
+      "embedded_timestep_rel_l1": 0.003675248473882675,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.128361314535141
+    },
+    {
+      "step_number": 27,
+      "step_fraction": 0.9,
+      "model_output_rel_l1": 0.04379725456237793,
+      "raw_noisy_latent_rel_l1": 0.11897896975278854,
+      "patch_noisy_token_rel_l1": 0.11281811445951462,
+      "raw_timestep_rel_l1": 0.1606217622756958,
+      "temb_rel_l1": 0.012809501960873604,
+      "embedded_timestep_rel_l1": 0.004307829309254885,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.1572139859199524
+    },
+    {
+      "step_number": 28,
+      "step_fraction": 0.9333333333333333,
+      "model_output_rel_l1": 0.056130705401301384,
+      "raw_noisy_latent_rel_l1": 0.13210712373256683,
+      "patch_noisy_token_rel_l1": 0.1237909123301506,
+      "raw_timestep_rel_l1": 0.20987653732299805,
+      "temb_rel_l1": 0.015446525998413563,
+      "embedded_timestep_rel_l1": 0.004667060449719429,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.1936013251543045
+    },
+    {
+      "step_number": 29,
+      "step_fraction": 0.9666666666666667,
+      "model_output_rel_l1": 0.08211739733815193,
+      "raw_noisy_latent_rel_l1": 0.144227996468544,
+      "patch_noisy_token_rel_l1": 0.1347762942314148,
+      "raw_timestep_rel_l1": 0.296875,
+      "temb_rel_l1": 0.02044554427266121,
+      "embedded_timestep_rel_l1": 0.005172327160835266,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.25256189703941345
+    },
+    {
+      "step_number": 30,
+      "step_fraction": 1.0,
+      "model_output_rel_l1": 0.15724238753318787,
+      "raw_noisy_latent_rel_l1": 0.15231576561927795,
+      "patch_noisy_token_rel_l1": 0.14336484670639038,
+      "raw_timestep_rel_l1": 0.46388885378837585,
+      "temb_rel_l1": 0.027294427156448364,
+      "embedded_timestep_rel_l1": 0.005487320479005575,
+      "text_embedding_rel_l1": 0.0,
+      "time_embedding_modulated_noisy_input_rel_l1": 0.33283883333206177
+    }
+  ],
+  "plot_payload": {
+    "steps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30
+    ],
+    "diffusion_percent": [
+      3.3333333333333335,
+      6.666666666666667,
+      10.0,
+      13.333333333333334,
+      16.666666666666664,
+      20.0,
+      23.333333333333332,
+      26.666666666666668,
+      30.0,
+      33.33333333333333,
+      36.666666666666664,
+      40.0,
+      43.333333333333336,
+      46.666666666666664,
+      50.0,
+      53.333333333333336,
+      56.666666666666664,
+      60.0,
+      63.33333333333333,
+      66.66666666666666,
+      70.0,
+      73.33333333333333,
+      76.66666666666667,
+      80.0,
+      83.33333333333334,
+      86.66666666666667,
+      90.0,
+      93.33333333333333,
+      96.66666666666667,
+      100.0
+    ],
+    "model_output": [
+      null,
+      0.31537409871816635,
+      0.32172977924346924,
+      0.1728229708969593,
+      0.11566243320703506,
+      0.05889248289167881,
+      0.03121450450271368,
+      0.038583895191550255,
+      0.03262115456163883,
+      0.033550028689205647,
+      0.03668203856796026,
+      0.034458428621292114,
+      0.02565521653741598,
+      0.03274519927799702,
+      0.029880701564252377,
+      0.026839978992938995,
+      0.030271729454398155,
+      0.022955759428441525,
+      0.023992433212697506,
+      0.02301663998514414,
+      0.02145848609507084,
+      0.022807241417467594,
+      0.025840999558568,
+      0.027211864478886127,
+      0.03252786956727505,
+      0.03504812717437744,
+      0.04379725456237793,
+      0.056130705401301384,
+      0.08211739733815193,
+      0.15724238753318787
+    ],
+    "raw_noisy_latent": [
+      null,
+      0.01913628540933132,
+      0.015240798704326153,
+      0.015594342723488808,
+      0.015712762251496315,
+      0.01638316735625267,
+      0.01757500320672989,
+      0.01883869618177414,
+      0.02038618177175522,
+      0.02192692458629608,
+      0.02367178164422512,
+      0.025691313669085503,
+      0.027690663933753967,
+      0.030259322375059128,
+      0.032877638936042786,
+      0.03573494032025337,
+      0.03926655650138855,
+      0.043073974549770355,
+      0.04759068042039871,
+      0.05267713591456413,
+      0.05892243608832359,
+      0.06606485694646835,
+      0.07401466369628906,
+      0.08345998078584671,
+      0.09377191215753555,
+      0.10585736483335495,
+      0.11897896975278854,
+      0.13210712373256683,
+      0.144227996468544,
+      0.15231576561927795
+    ],
+    "patch_noisy_token": [
+      null,
+      0.023731980472803116,
+      0.01814534142613411,
+      0.018496308475732803,
+      0.018054267391562462,
+      0.01890132762491703,
+      0.020416906103491783,
+      0.021829916164278984,
+      0.02365995943546295,
+      0.025446781888604164,
+      0.027437575161457062,
+      0.029680142179131508,
+      0.031878501176834106,
+      0.0347384512424469,
+      0.03743195906281471,
+      0.04044058918952942,
+      0.04408056661486626,
+      0.0477038249373436,
+      0.0521266795694828,
+      0.057020675390958786,
+      0.06278152018785477,
+      0.06916587799787521,
+      0.07598519325256348,
+      0.08387541025876999,
+      0.09233195334672928,
+      0.10201720893383026,
+      0.11281811445951462,
+      0.1237909123301506,
+      0.1347762942314148,
+      0.14336484670639038
+    ],
+    "raw_timestep": [
+      null,
+      0.01171875,
+      0.011857707053422928,
+      0.012000000104308128,
+      0.012145749293267727,
+      0.016393441706895828,
+      0.012500000186264515,
+      0.02109704725444317,
+      0.017241379246115685,
+      0.017543859779834747,
+      0.0223214291036129,
+      0.01826483942568302,
+      0.023255813866853714,
+      0.02857142873108387,
+      0.02450980432331562,
+      0.030150754377245903,
+      0.041450776159763336,
+      0.037837836891412735,
+      0.03932584449648857,
+      0.046783626079559326,
+      0.05521472543478012,
+      0.06493506580591202,
+      0.0763888880610466,
+      0.07894736528396606,
+      0.1061224490404129,
+      0.11872146278619766,
+      0.1606217622756958,
+      0.20987653732299805,
+      0.296875,
+      0.46388885378837585
+    ],
+    "temb": [
+      null,
+      0.002503469353541732,
+      0.0028379398863762617,
+      0.002689020475372672,
+      0.0025175746995955706,
+      0.00405529048293829,
+      0.002386762760579586,
+      0.0037321075797080994,
+      0.003550594672560692,
+      0.002956918440759182,
+      0.004262499511241913,
+      0.0030529038049280643,
+      0.0037931022234261036,
+      0.003930583130568266,
+      0.004035696387290955,
+      0.004205825738608837,
+      0.0056642103008925915,
+      0.004580977372825146,
+      0.0044991374015808105,
+      0.004821105394512415,
+      0.005534530617296696,
+      0.006738186813890934,
+      0.00721454992890358,
+      0.007410254795104265,
+      0.008864317089319229,
+      0.00998764205724001,
+      0.012809501960873604,
+      0.015446525998413563,
+      0.02044554427266121,
+      0.027294427156448364
+    ],
+    "embedded_timestep": [
+      null,
+      0.0008996453834697604,
+      0.000946920074056834,
+      0.0008610332733951509,
+      0.0008901815745048225,
+      0.0012065459741279483,
+      0.0008979440899565816,
+      0.0014623382594436407,
+      0.0011984038865193725,
+      0.001199850463308394,
+      0.0014824246754869819,
+      0.0012011014623567462,
+      0.0014969409676268697,
+      0.0017746221274137497,
+      0.0014909864403307438,
+      0.0017686750506982207,
+      0.002387367421761155,
+      0.0020709997043013573,
+      0.002058659913018346,
+      0.002392746275290847,
+      0.002646803157404065,
+      0.0029006516560912132,
+      0.00317655922845006,
+      0.002998558571562171,
+      0.0037036421708762646,
+      0.003675248473882675,
+      0.004307829309254885,
+      0.004667060449719429,
+      0.005172327160835266,
+      0.005487320479005575
+    ],
+    "text_embedding": [
+      null,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "time_embedding_modulated_noisy_input": [
+      null,
+      0.025928445160388947,
+      0.02385605499148369,
+      0.02349984087049961,
+      0.0219096802175045,
+      0.027663417160511017,
+      0.021078016608953476,
+      0.026896048337221146,
+      0.026458727195858955,
+      0.02406322956085205,
+      0.02911410853266716,
+      0.02396603487432003,
+      0.02788202092051506,
+      0.028415696695446968,
+      0.02940729632973671,
+      0.031343959271907806,
+      0.03495851159095764,
+      0.035435911267995834,
+      0.04024948552250862,
+      0.044482775032520294,
+      0.05152415856719017,
+      0.06194302812218666,
+      0.07296007871627808,
+      0.08901049941778183,
+      0.10715420544147491,
+      0.128361314535141,
+      0.1572139859199524,
+      0.1936013251543045,
+      0.25256189703941345,
+      0.33283883333206177
+    ]
+  }
+}

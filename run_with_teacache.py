@@ -1,0 +1,1301 @@
+import json
+import types
+from collections import Counter
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+from diffusers import ModularPipeline  # type: ignore
+from diffusers.models.modeling_outputs import Transformer2DModelOutput
+from torchvision.transforms import InterpolationMode
+from torchvision.transforms.functional import resize
+
+
+script_dir = Path(__file__).resolve().parent
+
+# ====================================================================
+# [配置区] 集中管理模型、生成、TeaCache 与输出相关配置
+# 修改实验参数时，优先在这里调整，避免散落在主流程中。
+# ====================================================================
+MODEL_CONFIG = {
+    "local_model_path": script_dir / "Anima-Base-v1.0-Diffusers",
+    "device": "cuda",
+    "torch_dtype": torch.bfloat16,
+}
+
+GENERATION_CONFIG = {
+    "num_inference_steps": 30,
+    "guidance_scale": 4.5,
+    "seed": 12123,
+    "width": 864,
+    "height": 1536,
+}
+
+# TeaCache 阈值越大，通常越容易跳步，但也更可能影响细节质量。
+# 如果你感觉某个阈值下跳步效果不明显，常见原因通常包括：
+# 1）当前这组 coefficients 对该模型偏保守；
+# 2）CFG 多条件场景下，不同条件分支的缓存命中节奏并不完全一致；
+# 3）首步和末步会被强制完整推理，天然压缩了可跳步空间。
+#
+# 当前脚本已支持：
+# - 打印每次 transformer 调用的 FULL / SKIP 决策；
+# - 输出单次运行后的详细统计；
+# - 按多组阈值做扫描对比；
+# - 导出 JSON 报告，便于重新拟合 coefficients。
+TEACACHE_CONFIG = {
+    "enabled": False,
+    "rel_l1_thresh": 0.15,
+    "coefficients": [16.440769544691957, -21.14123745515793, 13.006701290921894, -1.6731977662609427, 0.08632681059623949],
+    # 是否逐步打印每次 transformer 调用的 TeaCache 决策。
+    # 在 CFG / guider 带来多条件分支时，会额外打印 step 与 condition 编号。
+    "print_step_logs": True,
+}
+
+# 阈值扫描会按配置中的每个 threshold 重新完整生成一遍，
+# 因此能够反映真实的跳步行为，但总耗时会随阈值数量线性增长。
+# 默认关闭，需要时手动打开。
+THRESHOLD_SWEEP_CONFIG = {
+    "enabled": False,
+    "thresholds": [0.10, 0.15, 0.20, 0.25, 0.30],
+    "print_step_logs": False,
+    "print_detailed_summary": False,
+    "save_images": True,
+}
+
+REPORT_CONFIG = {
+    "print_reason_summary": True,
+    "print_condition_summary": True,
+    "print_step_summary": True,
+    "save_json_report": True,
+    "save_sweep_summary_json": True,
+}
+
+# 推理提示词配置，区分正向提示词与负向提示词。
+PROMPT_CONFIG = {
+    "prompt": (
+        r"newest, best quality, masterpiece, highres, absurdres, score_7,"
+        r"1girl,solo,black short hair with two side up,pink-to-purple gradient eyes,blush,wearing a soft cream-colored apron over a sage green dress,a woven sun hat with a ribbon,holding a watering can,standing among shelves of blooming flowers,gentle peaceful smile,looking slightly down at a potted rose,foreground large out-of-focus hydrangea blooms and fallen petals heavily blurred with soft floral bokeh,middle ground the girl sharply detailed,her apron,flowers,and serene expression crisp,background a sunlit greenhouse with vines hanging from the ceiling dissolved into warm green haze,translucent layered garden vellum,overlapping faded flower and watering can sketches,soft morning sunlight,sage green,cream white,and soft lavender palette,translucent vellum paper collage style. A gentle flower shop girl tends to her blooming treasures,her two-side-up black hair peeking from under her sun hat. The blurred hydrangeas in front create a lush depth,while her sharp figure radiates quiet kindness,and the greenhouse fades into a sunlit dream. Layered vellum and floral sketches craft a serene,wholesome,and enchantingly peaceful atmosphere"
+    ),
+    "negative_prompt": (
+        r"worst quality, low quality, score_1, score_2, score_3, "
+        r"blurry, jpeg artifacts, sepia, bad anatomy, bad proportions, multiple fingers, "
+        r"extra leg, third leg"
+    ),
+}
+
+# 输出目录与文件名前缀配置。
+OUTPUT_CONFIG = {
+    "dir": script_dir / "output",
+    "image_prefix": "output_",
+    "report_dir": script_dir / "output" / "teacache_reports",
+    "fit_curve_report_path": script_dir / "output" / "teacache_reports" / "fit_raw_l1_curve.json",
+    "curve_plot_prefix": "raw_l1_curve_compare_",
+    "signal_plot_dir": script_dir / "output" / "diffusion_signal_compare",
+    "signal_plot_prefix": "diffusion_signal_compare_",
+    "signal_report_prefix": "diffusion_signal_report_",
+}
+
+# 扩散信号对比图的开关与报告配置。
+DIFFUSION_PLOT_CONFIG = {
+    "enabled": True,
+    "save_json_report": True,
+}
+
+# TeaCache 决策原因到中文说明的映射，用于日志与汇总输出。
+TEACACHE_REASON_TEXT = {
+    "boundary_step": "首步/末步强制完整推理",
+    "cache_not_ready": "缓存未就绪，先完整推理",
+    "below_threshold": "累计分数未达阈值，复用缓存",
+    "threshold_reached": "累计分数达到阈值，执行完整推理",
+}
+
+
+# ====================================================================
+# [工具函数] 统一处理格式化、统计与日志字符串拼装
+# 这些函数不直接依赖具体模型结构，主要负责通用数据整理。
+# ====================================================================
+def format_optional_float(value, digits=6):
+    """把可选浮点数格式化为便于日志阅读的字符串。"""
+    if value is None:
+        return "n/a"
+    return f"{value:.{digits}f}"
+
+
+def mean_or_none(values):
+    """对可能为空的数列做平均，避免 summary 阶段到处判空。"""
+    if not values:
+        return None
+    return float(sum(values) / len(values))
+
+
+def min_or_none(values):
+    """返回可选最小值。"""
+    if not values:
+        return None
+    return float(min(values))
+
+
+def max_or_none(values):
+    """返回可选最大值。"""
+    if not values:
+        return None
+    return float(max(values))
+
+
+def threshold_tag(threshold):
+    """把 threshold 转成适合文件名的标签。"""
+    return f"t{threshold:.3f}".replace(".", "p")
+
+
+def build_generation_kwargs():
+    """构造一次完整生成所需的推理参数字典。"""
+    return {
+        "prompt": PROMPT_CONFIG["prompt"],
+        "negative_prompt": PROMPT_CONFIG["negative_prompt"],
+        "num_inference_steps": GENERATION_CONFIG["num_inference_steps"],
+        "generator": torch.Generator(MODEL_CONFIG["device"]).manual_seed(GENERATION_CONFIG["seed"]),
+        "width": GENERATION_CONFIG["width"],
+        "height": GENERATION_CONFIG["height"],
+    }
+
+
+def build_teacache_step_log(info):
+    """根据 forward 中记录的决策信息，构造一步 TeaCache 日志。"""
+    reason_text = TEACACHE_REASON_TEXT.get(info["decision_reason"], info["decision_reason"])
+    return (
+        "[TeaCache] "
+        f"step {info['step_number']:02d}/{info['num_steps']} "
+        f"cond {info['condition_number']}/{info['num_conditions']} "
+        f"-> {info['action']:<4} | "
+        f"reason={reason_text} | "
+        f"raw={format_optional_float(info['raw_rel_l1'])} | "
+        f"scaled={format_optional_float(info['scaled_rel_l1'])} | "
+        f"score={format_optional_float(info['decision_accumulated_score'])}/{info['threshold']:.6f} | "
+        f"carry={info['carry_over_accumulated_score']:.6f}"
+    )
+
+
+def teacache_step_log_hook(module, _inputs, _output):
+    """通过 PyTorch forward hook 在 forward 外部打印 TeaCache 决策日志。"""
+    del _inputs, _output
+
+    if not getattr(module, "teacache_print_step_logs", False):
+        return
+
+    info = getattr(module, "teacache_last_step_info", None)
+    if info is None:
+        return
+
+    print(build_teacache_step_log(info))
+
+
+def reset_teacache_runtime_state(transformer):
+    """重置一次生成任务所需的 TeaCache 运行时状态。"""
+    num_conditions = transformer.teacache_num_conditions
+    transformer.teacache_call_idx = 0
+    transformer.teacache_previous_modulated_input = [None] * num_conditions
+    transformer.teacache_previous_residual = [None] * num_conditions
+    transformer.teacache_accumulated_rel_l1_distance = [0.0] * num_conditions
+    transformer.teacache_full_count = 0
+    transformer.teacache_skip_count = 0
+    transformer.teacache_last_step_info = None
+    transformer.teacache_step_records = []
+
+
+
+def compute_relative_l1(current_tensor, previous_tensor):
+    """计算相邻两步特征的相对 L1 差异。"""
+    if previous_tensor is None:
+        return None
+
+    return float(
+        ((current_tensor - previous_tensor).abs().mean() / (previous_tensor.abs().mean() + 1e-8))
+        .detach()
+        .float()
+        .cpu()
+        .item()
+    )
+
+
+
+def reset_signal_capture_runtime_state(transformer):
+    """重置信号采集运行时缓存，用于记录四条扩散差异曲线。"""
+    num_conditions = transformer.signal_capture_num_conditions
+    transformer.signal_capture_call_idx = 0
+    transformer.signal_capture_records = []
+    transformer.signal_capture_current_record = None
+    transformer.signal_capture_previous_noisy_input = [None] * num_conditions
+    transformer.signal_capture_previous_timestep_embedding = [None] * num_conditions
+    transformer.signal_capture_previous_modulated_noisy_input = [None] * num_conditions
+    transformer.signal_capture_previous_model_output = [None] * num_conditions
+
+
+
+# ====================================================================
+# [信号采集] 通过多组 hook 记录扩散过程中关键张量的逐步变化
+# 目标是得到 noisy input、timestep embedding、调制后输入、model output
+# 这四条相对 L1 曲线，用于对比 TeaCache 前后的扩散行为。
+# ====================================================================
+def transformer_signal_capture_pre_hook(module, inputs):
+    """在每次 transformer 调用开始前初始化当前 step 的信号采集上下文。"""
+    del inputs
+
+    if not getattr(module, "signal_capture_enabled", False):
+        return
+
+    num_conditions = module.signal_capture_num_conditions
+    call_idx = module.signal_capture_call_idx
+    condition_index = call_idx % num_conditions
+    step_index = call_idx // num_conditions
+    module.signal_capture_current_record = {
+        "call_index": int(call_idx),
+        "step_index": int(step_index),
+        "step_number": int(step_index + 1),
+        "num_steps": int(module.signal_capture_num_steps),
+        "condition_index": int(condition_index),
+        "condition_number": int(condition_index + 1),
+        "num_conditions": int(num_conditions),
+        "noisy_input_rel_l1": None,
+        "timestep_embedding_rel_l1": None,
+        "modulated_noisy_input_rel_l1": None,
+        "model_output_rel_l1": None,
+        "_captured_noisy_input": None,
+        "_captured_timestep_embedding": None,
+        "_captured_modulated_noisy_input": None,
+        "_block0_norm1_seen": False,
+        "_block0_norm1_output_seen": False,
+    }
+
+
+
+def block0_norm1_signal_pre_hook(transformer, module, inputs):
+    """捕获严格定义中的 noisy input 与 timestep embedding。"""
+    if not getattr(transformer, "signal_capture_enabled", False):
+        return
+
+    record = getattr(transformer, "signal_capture_current_record", None)
+    if record is None or record["_block0_norm1_seen"]:
+        return
+
+    hidden_states = inputs[0].detach().float()
+    embedded_timestep = inputs[1]
+    temb = inputs[2] if len(inputs) > 2 else None
+
+    timestep_embedding = module.activation(embedded_timestep)
+    timestep_embedding = module.linear_1(timestep_embedding)
+    timestep_embedding = module.linear_2(timestep_embedding)
+    if temb is not None:
+        timestep_embedding = timestep_embedding + temb
+    timestep_embedding = timestep_embedding.detach().float()
+
+    condition_index = record["condition_index"]
+    record["noisy_input_rel_l1"] = compute_relative_l1(
+        hidden_states,
+        transformer.signal_capture_previous_noisy_input[condition_index],
+    )
+    record["timestep_embedding_rel_l1"] = compute_relative_l1(
+        timestep_embedding,
+        transformer.signal_capture_previous_timestep_embedding[condition_index],
+    )
+    record["_captured_noisy_input"] = hidden_states
+    record["_captured_timestep_embedding"] = timestep_embedding
+    record["_block0_norm1_seen"] = True
+
+
+
+def block0_norm1_signal_forward_hook(transformer, module, inputs, output):
+    """捕获严格定义中的 timestep-embedding modulated noisy input。"""
+    del module, inputs
+
+    if not getattr(transformer, "signal_capture_enabled", False):
+        return
+
+    record = getattr(transformer, "signal_capture_current_record", None)
+    if record is None or record["_block0_norm1_output_seen"]:
+        return
+
+    modulated_noisy_input = output[0].detach().float() if isinstance(output, tuple) else output.detach().float()
+    condition_index = record["condition_index"]
+    record["modulated_noisy_input_rel_l1"] = compute_relative_l1(
+        modulated_noisy_input,
+        transformer.signal_capture_previous_modulated_noisy_input[condition_index],
+    )
+    record["_captured_modulated_noisy_input"] = modulated_noisy_input
+    record["_block0_norm1_output_seen"] = True
+
+
+
+def transformer_signal_capture_forward_hook(module, inputs, output):
+    """在 transformer 输出时补上 model output，并落盘本次 step 记录。"""
+    del inputs
+
+    if not getattr(module, "signal_capture_enabled", False):
+        return
+
+    record = getattr(module, "signal_capture_current_record", None)
+    if record is None:
+        return
+
+    model_output = output.sample if hasattr(output, "sample") else output[0] if isinstance(output, tuple) else output
+    model_output = model_output.detach().float()
+    condition_index = record["condition_index"]
+    record["model_output_rel_l1"] = compute_relative_l1(
+        model_output,
+        module.signal_capture_previous_model_output[condition_index],
+    )
+    module.signal_capture_previous_model_output[condition_index] = model_output
+
+    if record["_captured_noisy_input"] is not None:
+        module.signal_capture_previous_noisy_input[condition_index] = record["_captured_noisy_input"]
+    if record["_captured_timestep_embedding"] is not None:
+        module.signal_capture_previous_timestep_embedding[condition_index] = record["_captured_timestep_embedding"]
+    if record["_captured_modulated_noisy_input"] is not None:
+        module.signal_capture_previous_modulated_noisy_input[condition_index] = record["_captured_modulated_noisy_input"]
+
+    module.signal_capture_records.append(
+        {
+            "call_index": record["call_index"],
+            "step_index": record["step_index"],
+            "step_number": record["step_number"],
+            "num_steps": record["num_steps"],
+            "condition_index": record["condition_index"],
+            "condition_number": record["condition_number"],
+            "num_conditions": record["num_conditions"],
+            "noisy_input_rel_l1": record["noisy_input_rel_l1"],
+            "timestep_embedding_rel_l1": record["timestep_embedding_rel_l1"],
+            "modulated_noisy_input_rel_l1": record["modulated_noisy_input_rel_l1"],
+            "model_output_rel_l1": record["model_output_rel_l1"],
+        }
+    )
+    module.signal_capture_current_record = None
+    module.signal_capture_call_idx += 1
+    if module.signal_capture_call_idx == module.signal_capture_num_steps * module.signal_capture_num_conditions:
+        module.signal_capture_call_idx = 0
+
+
+
+def register_signal_capture_hooks(transformer):
+    """为信号采集注册所需 hook，并移除旧的重复 hook。"""
+    old_transformer_pre_handle = getattr(transformer, "signal_capture_transformer_pre_handle", None)
+    if old_transformer_pre_handle is not None:
+        old_transformer_pre_handle.remove()
+
+    old_transformer_post_handle = getattr(transformer, "signal_capture_transformer_post_handle", None)
+    if old_transformer_post_handle is not None:
+        old_transformer_post_handle.remove()
+
+    old_norm1_pre_handle = getattr(transformer, "signal_capture_norm1_pre_handle", None)
+    if old_norm1_pre_handle is not None:
+        old_norm1_pre_handle.remove()
+
+    old_norm1_post_handle = getattr(transformer, "signal_capture_norm1_post_handle", None)
+    if old_norm1_post_handle is not None:
+        old_norm1_post_handle.remove()
+
+    transformer.signal_capture_transformer_pre_handle = transformer.register_forward_pre_hook(
+        transformer_signal_capture_pre_hook
+    )
+    transformer.signal_capture_transformer_post_handle = transformer.register_forward_hook(
+        transformer_signal_capture_forward_hook
+    )
+    transformer.signal_capture_norm1_pre_handle = transformer.transformer_blocks[0].norm1.register_forward_pre_hook(
+        lambda module, inputs: block0_norm1_signal_pre_hook(transformer, module, inputs)
+    )
+    transformer.signal_capture_norm1_post_handle = transformer.transformer_blocks[0].norm1.register_forward_hook(
+        lambda module, inputs, output: block0_norm1_signal_forward_hook(transformer, module, inputs, output)
+    )
+
+
+
+def enable_signal_capture(transformer, num_steps, num_conditions):
+    """启用严格定义四条曲线采集，不依赖 TeaCache 是否开启。"""
+    transformer.signal_capture_enabled = True
+    transformer.signal_capture_num_steps = int(num_steps)
+    transformer.signal_capture_num_conditions = int(num_conditions)
+    reset_signal_capture_runtime_state(transformer)
+    register_signal_capture_hooks(transformer)
+
+
+# 通过额外 hook 打印日志，避免把日志输出逻辑硬编码进 patched forward。
+def register_teacache_step_logger(transformer):
+    """给 transformer 注册 TeaCache 逐步日志 hook。"""
+    old_handle = getattr(transformer, "teacache_step_log_handle", None)
+    if old_handle is not None:
+        old_handle.remove()
+
+    transformer.teacache_step_log_handle = transformer.register_forward_hook(teacache_step_log_hook)
+
+
+def set_teacache_runtime_options(transformer, rel_l1_thresh, print_step_logs):
+    """切换 threshold / 日志开关，并清空上一轮运行遗留的缓存状态。"""
+    transformer.teacache_rel_l1_thresh = float(rel_l1_thresh)
+    transformer.teacache_print_step_logs = bool(print_step_logs)
+    reset_teacache_runtime_state(transformer)
+
+
+# ====================================================================
+# [TeaCache 统计] 汇总逐步决策记录，生成条件维度与时间步维度的摘要
+# 这些结果既用于终端打印，也可直接写入 JSON 报告。
+# ====================================================================
+def summarize_teacache_step_records(step_records, num_steps, num_conditions, threshold):
+    """把逐步记录整理成可打印、可导出的结构化摘要。"""
+    total_calls = len(step_records)
+    action_counter = Counter(record["action"] for record in step_records)
+    reason_counter = Counter(record["decision_reason"] for record in step_records)
+
+    raw_values = [record["raw_rel_l1"] for record in step_records if record["raw_rel_l1"] is not None]
+    scaled_values = [record["scaled_rel_l1"] for record in step_records if record["scaled_rel_l1"] is not None]
+    score_values = [
+        record["decision_accumulated_score"]
+        for record in step_records
+        if record["decision_accumulated_score"] is not None
+    ]
+
+    condition_buckets = []
+    for condition_index in range(num_conditions):
+        condition_records = [record for record in step_records if record["condition_index"] == condition_index]
+        condition_raw_values = [record["raw_rel_l1"] for record in condition_records if record["raw_rel_l1"] is not None]
+        condition_scaled_values = [
+            record["scaled_rel_l1"] for record in condition_records if record["scaled_rel_l1"] is not None
+        ]
+        full_count = sum(1 for record in condition_records if record["action"] == "FULL")
+        skip_count = sum(1 for record in condition_records if record["action"] == "SKIP")
+        condition_buckets.append(
+            {
+                "condition_index": condition_index,
+                "condition_number": condition_index + 1,
+                "full": full_count,
+                "skip": skip_count,
+                "total": len(condition_records),
+                "skip_ratio": skip_count / len(condition_records) if condition_records else 0.0,
+                "avg_raw_rel_l1": mean_or_none(condition_raw_values),
+                "avg_scaled_rel_l1": mean_or_none(condition_scaled_values),
+                "max_scaled_rel_l1": max_or_none(condition_scaled_values),
+            }
+        )
+
+    step_buckets = []
+    for step_number in range(1, num_steps + 1):
+        step_records_for_number = [record for record in step_records if record["step_number"] == step_number]
+        step_raw_values = [record["raw_rel_l1"] for record in step_records_for_number if record["raw_rel_l1"] is not None]
+        step_scaled_values = [
+            record["scaled_rel_l1"] for record in step_records_for_number if record["scaled_rel_l1"] is not None
+        ]
+        step_score_values = [
+            record["decision_accumulated_score"]
+            for record in step_records_for_number
+            if record["decision_accumulated_score"] is not None
+        ]
+        step_buckets.append(
+            {
+                "step_number": step_number,
+                "full": sum(1 for record in step_records_for_number if record["action"] == "FULL"),
+                "skip": sum(1 for record in step_records_for_number if record["action"] == "SKIP"),
+                "avg_raw_rel_l1": mean_or_none(step_raw_values),
+                "avg_scaled_rel_l1": mean_or_none(step_scaled_values),
+                "max_scaled_rel_l1": max_or_none(step_scaled_values),
+                "avg_decision_score": mean_or_none(step_score_values),
+                "max_decision_score": max_or_none(step_score_values),
+            }
+        )
+
+    return {
+        "threshold": float(threshold),
+        "num_steps": int(num_steps),
+        "num_conditions": int(num_conditions),
+        "full": int(action_counter.get("FULL", 0)),
+        "skip": int(action_counter.get("SKIP", 0)),
+        "total": int(total_calls),
+        "skip_ratio": float(action_counter.get("SKIP", 0) / total_calls) if total_calls else 0.0,
+        "reason_counts": {key: int(value) for key, value in sorted(reason_counter.items())},
+        "raw_rel_l1_stats": {
+            "avg": mean_or_none(raw_values),
+            "min": min_or_none(raw_values),
+            "max": max_or_none(raw_values),
+        },
+        "scaled_rel_l1_stats": {
+            "avg": mean_or_none(scaled_values),
+            "min": min_or_none(scaled_values),
+            "max": max_or_none(scaled_values),
+        },
+        "decision_score_stats": {
+            "avg": mean_or_none(score_values),
+            "min": min_or_none(score_values),
+            "max": max_or_none(score_values),
+        },
+        "per_condition": condition_buckets,
+        "per_step": step_buckets,
+    }
+
+
+def print_teacache_summary(summary, title, detailed):
+    """打印 TeaCache 汇总信息；可选详细模式。"""
+    print(
+        f"[TeaCache][{title}] full={summary['full']}, skip={summary['skip']}, "
+        f"total={summary['total']}, skip_ratio={summary['skip_ratio']:.2%}, "
+        f"threshold={summary['threshold']:.6f}"
+    )
+    print(
+        f"[TeaCache][{title}] raw(avg/min/max)="
+        f"{format_optional_float(summary['raw_rel_l1_stats']['avg'])}/"
+        f"{format_optional_float(summary['raw_rel_l1_stats']['min'])}/"
+        f"{format_optional_float(summary['raw_rel_l1_stats']['max'])}"
+    )
+    print(
+        f"[TeaCache][{title}] scaled(avg/min/max)="
+        f"{format_optional_float(summary['scaled_rel_l1_stats']['avg'])}/"
+        f"{format_optional_float(summary['scaled_rel_l1_stats']['min'])}/"
+        f"{format_optional_float(summary['scaled_rel_l1_stats']['max'])}"
+    )
+    print(
+        f"[TeaCache][{title}] score(avg/min/max)="
+        f"{format_optional_float(summary['decision_score_stats']['avg'])}/"
+        f"{format_optional_float(summary['decision_score_stats']['min'])}/"
+        f"{format_optional_float(summary['decision_score_stats']['max'])}"
+    )
+
+    if REPORT_CONFIG["print_reason_summary"]:
+        print(f"[TeaCache][{title}] reason counts:")
+        for reason_key, count in summary["reason_counts"].items():
+            reason_text = TEACACHE_REASON_TEXT.get(reason_key, reason_key)
+            print(f"  - {reason_text}: {count}")
+
+    if detailed and REPORT_CONFIG["print_condition_summary"]:
+        print(f"[TeaCache][{title}] per-condition summary:")
+        for item in summary["per_condition"]:
+            print(
+                f"  - cond {item['condition_number']}/{summary['num_conditions']}: "
+                f"full={item['full']}, skip={item['skip']}, skip_ratio={item['skip_ratio']:.2%}, "
+                f"avg_raw={format_optional_float(item['avg_raw_rel_l1'])}, "
+                f"avg_scaled={format_optional_float(item['avg_scaled_rel_l1'])}, "
+                f"max_scaled={format_optional_float(item['max_scaled_rel_l1'])}"
+            )
+
+    if detailed and REPORT_CONFIG["print_step_summary"]:
+        print(f"[TeaCache][{title}] per-step summary:")
+        for item in summary["per_step"]:
+            print(
+                f"  - step {item['step_number']:02d}/{summary['num_steps']}: "
+                f"full={item['full']}, skip={item['skip']}, "
+                f"avg_raw={format_optional_float(item['avg_raw_rel_l1'])}, "
+                f"avg_scaled={format_optional_float(item['avg_scaled_rel_l1'])}, "
+                f"max_scaled={format_optional_float(item['max_scaled_rel_l1'])}, "
+                f"avg_score={format_optional_float(item['avg_decision_score'])}, "
+                f"max_score={format_optional_float(item['max_decision_score'])}"
+            )
+
+
+# ====================================================================
+# [输出与绘图] 统一管理文件落盘、曲线整理与可视化生成
+# 包括生成图像、TeaCache 报告、raw L1 对比图和扩散信号对比图。
+# ====================================================================
+def ensure_output_dirs():
+    """创建输出目录。"""
+    OUTPUT_CONFIG["dir"].mkdir(parents=True, exist_ok=True)
+    OUTPUT_CONFIG["report_dir"].mkdir(parents=True, exist_ok=True)
+    OUTPUT_CONFIG["signal_plot_dir"].mkdir(parents=True, exist_ok=True)
+
+
+def next_available_path(directory, prefix, suffix):
+    """生成一个不会覆盖旧文件的输出路径。"""
+    ensure_output_dirs()
+    index = 1
+    while (directory / f"{prefix}{index}{suffix}").exists():
+        index += 1
+    return directory / f"{prefix}{index}{suffix}"
+
+
+def save_report_json(payload, prefix, directory=None):
+    """把一次运行的 TeaCache 报告存成 JSON。"""
+    report_dir = OUTPUT_CONFIG["report_dir"] if directory is None else directory
+    report_path = next_available_path(report_dir, prefix, ".json")
+    report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report_path
+
+
+def save_output_image(image, prefix):
+    """保存生成图像。"""
+    save_path = next_available_path(OUTPUT_CONFIG["dir"], prefix, ".png")
+    image.save(save_path)
+    return save_path
+
+
+def extract_runtime_raw_curve(summary):
+    """从 TeaCache 汇总结果中提取逐步 raw L1 曲线。"""
+    return [
+        {
+            "step": int(item["step_number"]),
+            "raw_rel_l1": item["avg_raw_rel_l1"],
+        }
+        for item in summary["per_step"]
+        if item["avg_raw_rel_l1"] is not None
+    ]
+
+
+def print_runtime_raw_curve(curve, run_label):
+    """打印当前运行的逐步 raw L1 曲线。"""
+    print(f"[TeaCache][{run_label}] runtime raw L1 curve:")
+    for point in curve:
+        print(f"  - step {point['step']:02d}: raw_rel_l1={point['raw_rel_l1']:.8f}")
+
+
+def save_raw_l1_curve_comparison(fit_curve, runtime_curve, run_label, threshold):
+    """把拟合脚本曲线与当前运行曲线绘制到同一张图中。"""
+    fit_steps = fit_curve["steps"]
+    fit_input_values = fit_curve["fit_raw_input_rel_l1_avg"]
+    fit_output_values = fit_curve["fit_raw_output_rel_l1_avg"]
+    runtime_steps = [point["step"] for point in runtime_curve]
+    runtime_values = [point["raw_rel_l1"] for point in runtime_curve]
+
+    plt.clf()
+    plt.figure(figsize=(10, 6))
+    plt.plot(fit_steps, fit_input_values, marker="o", label="fit script raw input L1")
+    plt.plot(fit_steps, fit_output_values, marker="o", label="fit script raw residual output L1")
+    plt.plot(runtime_steps, runtime_values, marker="x", label="TeaCache runtime raw L1")
+    plt.xlabel("denoising step")
+    plt.ylabel("relative L1")
+    plt.title(f"Raw L1 curve comparison ({run_label}, threshold={threshold:.3f})")
+    plt.grid(True, alpha=0.3)
+    plt.legend()
+    plt.tight_layout()
+
+    plot_path = next_available_path(OUTPUT_CONFIG["report_dir"], OUTPUT_CONFIG["curve_plot_prefix"], ".png")
+    plt.savefig(plot_path)
+    plt.close()
+    return plot_path
+
+
+def summarize_signal_capture_records(signal_records, num_steps, num_conditions):
+    """把严格定义四条曲线的逐步记录整理成按 step 聚合的结果。"""
+    metric_keys = [
+        "model_output_rel_l1",
+        "timestep_embedding_rel_l1",
+        "modulated_noisy_input_rel_l1",
+        "noisy_input_rel_l1",
+    ]
+
+    per_step = []
+    for step_number in range(1, num_steps + 1):
+        step_records = [record for record in signal_records if record["step_number"] == step_number]
+        aggregated = {
+            "step_number": int(step_number),
+            "step_fraction": float(step_number / num_steps),
+        }
+        for metric_key in metric_keys:
+            metric_values = [record[metric_key] for record in step_records if record[metric_key] is not None]
+            aggregated[metric_key] = mean_or_none(metric_values)
+        per_step.append(aggregated)
+
+    return {
+        "num_steps": int(num_steps),
+        "num_conditions": int(num_conditions),
+        "records": signal_records,
+        "per_step": per_step,
+    }
+
+
+
+def build_strict_diffusion_signal_plot_payload(signal_summary):
+    """基于 transformer_cosmos.py 的真实张量定义构造绘图数据。"""
+    per_step = signal_summary["per_step"]
+    diffusion_percent = [item["step_fraction"] * 100.0 for item in per_step]
+
+    return {
+        "steps": [item["step_number"] for item in per_step],
+        "diffusion_percent": diffusion_percent,
+        "model_output": [item["model_output_rel_l1"] for item in per_step],
+        "timestep_embedding": [item["timestep_embedding_rel_l1"] for item in per_step],
+        "timestep_embedding_modulated_noisy_input": [item["modulated_noisy_input_rel_l1"] for item in per_step],
+        "noisy_input": [item["noisy_input_rel_l1"] for item in per_step],
+    }
+
+
+def save_diffusion_signal_comparison_plot(plot_payload, run_label, teacache_enabled, threshold):
+    """绘制四条扩散信号对比曲线并保存为图片。"""
+    diffusion_percent = plot_payload["diffusion_percent"]
+
+    plt.clf()
+    plt.figure(figsize=(8.5, 8))
+    plt.plot(diffusion_percent, plot_payload["model_output"], linewidth=2.2, label="model output")
+    plt.plot(diffusion_percent, plot_payload["timestep_embedding"], linewidth=2.2, label="timestep embedding")
+    plt.plot(
+        diffusion_percent,
+        plot_payload["timestep_embedding_modulated_noisy_input"],
+        linewidth=2.2,
+        label="timestep-embedding\nmodulated noisy input",
+    )
+    plt.plot(diffusion_percent, plot_payload["noisy_input"], linewidth=2.2, label="noisy input")
+
+    plt.xlabel("diffusion process (%)")
+    plt.ylabel("difference (L1 rel)")
+    title_suffix = "TeaCache ON" if teacache_enabled else "TeaCache OFF"
+    title_detail = f"{title_suffix}, threshold={threshold:.3f}" if threshold is not None else title_suffix
+    plt.title(f"Diffusion signal comparison ({run_label}, {title_detail})")
+    plt.xlim(diffusion_percent[0], diffusion_percent[-1])
+    plt.ylim(bottom=0)
+    plt.grid(True, alpha=0.25)
+    plt.legend()
+    plt.tight_layout()
+
+    plot_path = next_available_path(OUTPUT_CONFIG["signal_plot_dir"], OUTPUT_CONFIG["signal_plot_prefix"], ".png")
+    plt.savefig(plot_path, dpi=180)
+    plt.close()
+    return plot_path
+
+
+def maybe_save_diffusion_signal_comparison(transformer, run_label, threshold, teacache_enabled):
+    """在已启用信号采集时，按需保存扩散信号对比图及其 JSON 报告。"""
+    if not DIFFUSION_PLOT_CONFIG["enabled"]:
+        return None, None, None
+
+    signal_records = [dict(record) for record in getattr(transformer, "signal_capture_records", [])]
+    if not signal_records:
+        print(f"[TeaCache][{run_label}] 未采集到严格定义四条曲线数据，跳过扩散过程对比图")
+        return None, None, None
+
+    signal_summary = summarize_signal_capture_records(
+        signal_records=signal_records,
+        num_steps=transformer.signal_capture_num_steps,
+        num_conditions=transformer.signal_capture_num_conditions,
+    )
+    plot_payload = build_strict_diffusion_signal_plot_payload(signal_summary)
+    plot_path = save_diffusion_signal_comparison_plot(
+        plot_payload,
+        run_label=run_label,
+        teacache_enabled=teacache_enabled,
+        threshold=threshold,
+    )
+
+    report_path = None
+    if DIFFUSION_PLOT_CONFIG["save_json_report"]:
+        report_payload = {
+            "run_label": run_label,
+            "teacache_enabled": bool(teacache_enabled),
+            "threshold": float(threshold) if threshold is not None else None,
+            "plot_path": str(plot_path),
+            "signal_summary": signal_summary,
+            "signals": plot_payload,
+        }
+        report_path = save_report_json(
+            report_payload,
+            prefix=OUTPUT_CONFIG["signal_report_prefix"],
+            directory=OUTPUT_CONFIG["signal_plot_dir"],
+        )
+
+    print(f"[TeaCache][{run_label}] 严格定义扩散过程对比图已保存: {plot_path}")
+    if report_path is not None:
+        print(f"[TeaCache][{run_label}] 严格定义扩散过程数据已保存: {report_path}")
+    return plot_path, report_path, signal_summary
+
+
+def maybe_save_raw_l1_curve_comparison(summary, run_label, threshold):
+    """在存在拟合参考曲线时，保存 raw L1 同图对比结果。"""
+    runtime_curve = extract_runtime_raw_curve(summary)
+    print_runtime_raw_curve(runtime_curve, run_label)
+
+    fit_curve_path = OUTPUT_CONFIG["fit_curve_report_path"]
+    if not fit_curve_path.exists():
+        print(f"[TeaCache][{run_label}] 未找到拟合脚本曲线，跳过同图对比: {fit_curve_path}")
+        return None
+
+    fit_curve = json.loads(fit_curve_path.read_text(encoding="utf-8"))
+    plot_path = save_raw_l1_curve_comparison(fit_curve, runtime_curve, run_label, threshold)
+    print(f"[TeaCache][{run_label}] raw L1 三曲线对比图已保存: {plot_path}")
+    return plot_path
+
+
+def build_run_report(
+    run_label,
+    threshold,
+    summary,
+    step_records,
+    num_conditions,
+    curve_plot_path=None,
+    diffusion_plot_path=None,
+    diffusion_report_path=None,
+):
+    """构造单次运行的结构化报告。"""
+    return {
+        "run_label": run_label,
+        "model": {
+            "local_model_path": str(MODEL_CONFIG["local_model_path"]),
+            "device": MODEL_CONFIG["device"],
+            "torch_dtype": str(MODEL_CONFIG["torch_dtype"]),
+        },
+        "generation": {
+            "num_inference_steps": GENERATION_CONFIG["num_inference_steps"],
+            "guidance_scale": GENERATION_CONFIG["guidance_scale"],
+            "seed": GENERATION_CONFIG["seed"],
+            "width": GENERATION_CONFIG["width"],
+            "height": GENERATION_CONFIG["height"],
+        },
+        "teacache": {
+            "enabled": True,
+            "threshold": float(threshold),
+            "num_conditions": int(num_conditions),
+            "coefficients": list(TEACACHE_CONFIG["coefficients"]),
+        },
+        "summary": summary,
+        "step_records": step_records,
+        "curve_plot_path": str(curve_plot_path) if curve_plot_path is not None else None,
+        "diffusion_signal_plot_path": str(diffusion_plot_path) if diffusion_plot_path is not None else None,
+        "diffusion_signal_report_path": str(diffusion_report_path) if diffusion_report_path is not None else None,
+    }
+
+
+# ====================================================================
+# [TeaCache 主逻辑] 通过替换 transformer.forward 接入缓存复用与跳步决策
+# 这里是脚本最核心的运行路径，负责判断 FULL / SKIP，并记录逐步信息。
+# ====================================================================
+def teacache_cosmos_forward(
+    self,
+    hidden_states,
+    timestep,
+    encoder_hidden_states,
+    block_controlnet_hidden_states=None,
+    attention_mask=None,
+    fps=None,
+    condition_mask=None,
+    padding_mask=None,
+    return_dict=True,
+):
+    """CosmosTransformer3DModel 的 forward 打补丁版本，加入 TeaCache 跳步逻辑。"""
+    batch_size, _, num_frames, height, width = hidden_states.shape
+
+    # 1) 预处理输入：拼接条件掩码 / padding 掩码，并整理 attention mask 的形状。
+    if condition_mask is not None:
+        hidden_states = torch.cat([hidden_states, condition_mask], dim=1)
+
+    if self.config.concat_padding_mask:
+        if padding_mask is None:
+            raise ValueError("padding_mask is required when concat_padding_mask=True")
+
+        padding_mask_resized = resize(
+            padding_mask, list(hidden_states.shape[-2:]), interpolation=InterpolationMode.NEAREST
+        )
+        hidden_states = torch.cat(
+            [hidden_states, padding_mask_resized.unsqueeze(2).repeat(batch_size, 1, num_frames, 1, 1)], dim=1
+        )
+
+    if attention_mask is not None:
+        attention_mask = attention_mask.unsqueeze(1).unsqueeze(1)
+
+    # 2) 位置编码与 patch 信息。
+    image_rotary_emb = self.rope(hidden_states, fps=fps)
+    extra_pos_emb = self.learnable_pos_embed(hidden_states) if self.config.extra_pos_embed_type else None
+
+    p_t, p_h, p_w = self.config.patch_size
+    post_patch_num_frames = num_frames // p_t
+    post_patch_height = height // p_h
+    post_patch_width = width // p_w
+
+    hidden_states = self.patch_embed(hidden_states)
+    hidden_states = hidden_states.flatten(1, 3)
+
+    # 3) 计算时间步嵌入；兼容 [T] 与 [B, 1, T, 1, 1] 两种 timestep 形状。
+    if timestep.ndim == 1:
+        temb, embedded_timestep = self.time_embed(hidden_states, timestep)
+    elif timestep.ndim == 5:
+        assert timestep.shape == (batch_size, 1, num_frames, 1, 1), (
+            f"Expected timestep to have shape [B, 1, T, 1, 1], but got {timestep.shape}"
+        )
+        timestep = timestep.flatten()
+        temb, embedded_timestep = self.time_embed(hidden_states, timestep)
+        temb, embedded_timestep = (
+            x.view(batch_size, post_patch_num_frames, 1, 1, -1)
+            .expand(-1, -1, post_patch_height, post_patch_width, -1)
+            .flatten(1, 3)
+            for x in (temb, embedded_timestep)
+        )
+    else:
+        raise ValueError(f"Expected timestep to have shape [B, 1, T, 1, 1] or [T], but got {timestep.shape}")
+
+    # 4) 处理文本 / 图像条件输入。
+    text_context, img_context = (
+        encoder_hidden_states if isinstance(encoder_hidden_states, tuple) else (encoder_hidden_states, None)
+    )
+    if self.config.use_crossattn_projection:
+        text_context = self.crossattn_proj(text_context)
+
+    if img_context is not None and self.config.img_context_dim_in:
+        img_context = self.img_context_proj(img_context)
+
+    processed_encoder_hidden_states = (
+        (text_context, img_context) if isinstance(encoder_hidden_states, tuple) else text_context
+    )
+
+    # 5) 预先整理 ControlNet 残差，避免在主循环里重复计算索引关系。
+    controlnet_block_index_map = {}
+    if block_controlnet_hidden_states is not None:
+        n_blocks = len(self.transformer_blocks)
+        controlnet_block_index_map = {
+            block_idx: block_controlnet_hidden_states[idx]
+            for idx, block_idx in list(enumerate(range(0, n_blocks, self.config.controlnet_block_every_n)))
+        }
+
+    # 6) TeaCache 判断阶段：先估计当前步与上一缓存步之间的特征变化，再决定是否跳过 Transformer 主体计算。
+    enable_teacache = getattr(self, "enable_teacache", False)
+    should_calc = True
+    cache_slot = 0
+    step_idx = 0
+    call_idx = 0
+    num_conditions = 1
+    decision_reason = "teacache_disabled"
+    raw_rel_l1 = None
+    scaled_rel_l1 = None
+    decision_accumulated_score = None
+
+    if enable_teacache:
+        num_conditions = getattr(self, "teacache_num_conditions", 1)
+        call_idx = getattr(self, "teacache_call_idx", 0)
+        cache_slot = call_idx % num_conditions
+        step_idx = call_idx // num_conditions
+
+        mod_base = hidden_states + extra_pos_emb if extra_pos_emb is not None else hidden_states
+        modulated_inp, _ = self.transformer_blocks[0].norm1(mod_base, embedded_timestep, temb)
+
+        previous_modulated_input = self.teacache_previous_modulated_input[cache_slot]
+        previous_residual = self.teacache_previous_residual[cache_slot]
+
+        # 首步和末步强制完整计算，保证序列起点/终点稳定；
+        # 对于 CFG 多条件场景，每个 condition 分支维护自己的缓存槽位。
+        if step_idx == 0 or step_idx == self.teacache_num_steps - 1:
+            should_calc = True
+            decision_reason = "boundary_step"
+            self.teacache_accumulated_rel_l1_distance[cache_slot] = 0.0
+        elif previous_modulated_input is None or previous_residual is None:
+            should_calc = True
+            decision_reason = "cache_not_ready"
+            self.teacache_accumulated_rel_l1_distance[cache_slot] = 0.0
+        else:
+            raw_rel_l1 = (
+                (modulated_inp - previous_modulated_input).abs().mean()
+                / (previous_modulated_input.abs().mean() + 1e-8)
+            ).detach().float().cpu().item()
+            scaled_rel_l1 = float(self.teacache_rescale_func(raw_rel_l1))
+            self.teacache_accumulated_rel_l1_distance[cache_slot] += scaled_rel_l1
+            decision_accumulated_score = float(self.teacache_accumulated_rel_l1_distance[cache_slot])
+            should_calc = decision_accumulated_score >= self.teacache_rel_l1_thresh
+            if should_calc:
+                decision_reason = "threshold_reached"
+                self.teacache_accumulated_rel_l1_distance[cache_slot] = 0.0
+            else:
+                decision_reason = "below_threshold"
+
+        if decision_accumulated_score is None:
+            decision_accumulated_score = float(self.teacache_accumulated_rel_l1_distance[cache_slot])
+
+        self.teacache_previous_modulated_input[cache_slot] = modulated_inp.detach()
+        self.teacache_call_idx = call_idx + 1
+        if self.teacache_call_idx == self.teacache_num_steps * num_conditions:
+            self.teacache_call_idx = 0
+
+    # 7) 执行主干计算：要么复用上一轮 residual，要么完整跑一遍 transformer blocks。
+    if enable_teacache and not should_calc:
+        hidden_states = hidden_states + self.teacache_previous_residual[cache_slot]
+        self.teacache_skip_count += 1
+        action = "SKIP"
+    else:
+        ori_hidden_states = hidden_states
+        for block_idx, block in enumerate(self.transformer_blocks):
+            controlnet_residual = controlnet_block_index_map.get(block_idx)
+            if torch.is_grad_enabled() and self.gradient_checkpointing:
+                hidden_states = self._gradient_checkpointing_func(
+                    block,
+                    hidden_states,
+                    processed_encoder_hidden_states,
+                    embedded_timestep,
+                    temb,
+                    image_rotary_emb,
+                    extra_pos_emb,
+                    attention_mask,
+                    controlnet_residual,
+                )
+            else:
+                hidden_states = block(
+                    hidden_states,
+                    processed_encoder_hidden_states,
+                    embedded_timestep,
+                    temb,
+                    image_rotary_emb,
+                    extra_pos_emb,
+                    attention_mask,
+                    controlnet_residual,
+                )
+
+        action = "FULL"
+        if enable_teacache:
+            self.teacache_previous_residual[cache_slot] = (hidden_states - ori_hidden_states).detach()
+            self.teacache_full_count += 1
+
+    # 这里不直接 print，而是把本次决策结果记录下来，交给外部 forward hook 统一打印。
+    if enable_teacache:
+        step_info = {
+            "call_index": int(call_idx),
+            "step_index": int(step_idx),
+            "step_number": int(step_idx + 1),
+            "num_steps": int(self.teacache_num_steps),
+            "condition_index": int(cache_slot),
+            "condition_number": int(cache_slot + 1),
+            "num_conditions": int(num_conditions),
+            "action": action,
+            "decision_reason": decision_reason,
+            "raw_rel_l1": raw_rel_l1,
+            "scaled_rel_l1": scaled_rel_l1,
+            "decision_accumulated_score": decision_accumulated_score,
+            "carry_over_accumulated_score": float(self.teacache_accumulated_rel_l1_distance[cache_slot]),
+            "threshold": float(self.teacache_rel_l1_thresh),
+        }
+        self.teacache_last_step_info = step_info
+        self.teacache_step_records.append(step_info)
+
+    # 8) 输出层与 unpatchify，还原成最终视频/图像特征布局。
+    hidden_states = self.norm_out(hidden_states, embedded_timestep, temb)
+    hidden_states = self.proj_out(hidden_states)
+    hidden_states = hidden_states.unflatten(2, (p_h, p_w, p_t, -1))
+    hidden_states = hidden_states.unflatten(1, (post_patch_num_frames, post_patch_height, post_patch_width))
+    hidden_states = hidden_states.permute(0, 7, 1, 6, 2, 4, 3, 5)
+    hidden_states = hidden_states.flatten(6, 7).flatten(4, 5).flatten(2, 3)
+
+    if not return_dict:
+        return (hidden_states,)
+
+    return Transformer2DModelOutput(sample=hidden_states)
+
+
+# ====================================================================
+# [运行入口] 封装单次运行、阈值扫描与主流程入口
+# 负责把配置、TeaCache、信号采集、输出报告串成完整实验流程。
+# ====================================================================
+def enable_teacache(transformer, num_steps, num_conditions, rel_l1_thresh, coefficients, print_step_logs=False):
+    """为指定 transformer 实例打补丁，并初始化 TeaCache 配置与运行时状态。"""
+    transformer.forward = types.MethodType(teacache_cosmos_forward, transformer)
+    transformer.enable_teacache = True
+    transformer.teacache_num_steps = int(num_steps)
+    transformer.teacache_num_conditions = int(num_conditions)
+    transformer.teacache_coefficients = list(coefficients)
+    transformer.teacache_rescale_func = np.poly1d(coefficients)
+
+    set_teacache_runtime_options(
+        transformer,
+        rel_l1_thresh=rel_l1_thresh,
+        print_step_logs=print_step_logs,
+    )
+    register_teacache_step_logger(transformer)
+
+
+def run_generation(pipe, threshold, print_step_logs, run_label, print_detailed_summary, save_image):
+    """运行一次生成，返回 image / summary / 报告路径。"""
+    transformer = pipe.transformer
+    set_teacache_runtime_options(
+        transformer,
+        rel_l1_thresh=threshold,
+        print_step_logs=print_step_logs,
+    )
+
+    print(f"开始运行 {run_label}: threshold={threshold:.6f}, step_logs={print_step_logs}")
+    output = pipe(**build_generation_kwargs())  # type: ignore
+    image = output.images[0]  # type: ignore
+
+    step_records = [dict(record) for record in transformer.teacache_step_records]
+    summary = summarize_teacache_step_records(
+        step_records=step_records,
+        num_steps=transformer.teacache_num_steps,
+        num_conditions=transformer.teacache_num_conditions,
+        threshold=threshold,
+    )
+    print_teacache_summary(summary, title=run_label, detailed=print_detailed_summary)
+    curve_plot_path = maybe_save_raw_l1_curve_comparison(summary, run_label, threshold)
+    diffusion_result = maybe_save_diffusion_signal_comparison(
+        transformer=transformer,
+        run_label=run_label,
+        threshold=threshold,
+        teacache_enabled=True,
+    )
+    diffusion_plot_path, diffusion_report_path, _ = diffusion_result
+
+    report_path = None
+    if REPORT_CONFIG["save_json_report"]:
+        report_payload = build_run_report(
+            run_label=run_label,
+            threshold=threshold,
+            summary=summary,
+            step_records=step_records,
+            num_conditions=transformer.teacache_num_conditions,
+            curve_plot_path=curve_plot_path,
+            diffusion_plot_path=diffusion_plot_path,
+            diffusion_report_path=diffusion_report_path,
+        )
+        report_path = save_report_json(report_payload, prefix=f"{run_label}_{threshold_tag(threshold)}_")
+        print(f"[TeaCache][{run_label}] JSON 报告已保存: {report_path}")
+
+    image_path = None
+    if save_image:
+        image_path = save_output_image(image, prefix=f"{OUTPUT_CONFIG['image_prefix']}{run_label}_{threshold_tag(threshold)}_")
+        print(f"[TeaCache][{run_label}] 图像已保存: {image_path}")
+
+    return {
+        "image": image,
+        "summary": summary,
+        "step_records": step_records,
+        "report_path": report_path,
+        "image_path": image_path,
+        "curve_plot_path": curve_plot_path,
+        "diffusion_plot_path": diffusion_plot_path,
+        "diffusion_report_path": diffusion_report_path,
+    }
+
+
+def run_threshold_sweep(pipe):
+    """按多组 threshold 逐个运行，输出横向对比结果。"""
+    thresholds = [float(threshold) for threshold in THRESHOLD_SWEEP_CONFIG["thresholds"]]
+    print("开始 threshold sweep:", ", ".join(f"{threshold:.3f}" for threshold in thresholds))
+
+    sweep_results = []
+    for threshold in thresholds:
+        run_label = f"sweep_{threshold_tag(threshold)}"
+        result = run_generation(
+            pipe=pipe,
+            threshold=threshold,
+            print_step_logs=THRESHOLD_SWEEP_CONFIG["print_step_logs"],
+            run_label=run_label,
+            print_detailed_summary=THRESHOLD_SWEEP_CONFIG["print_detailed_summary"],
+            save_image=THRESHOLD_SWEEP_CONFIG["save_images"],
+        )
+        summary = result["summary"]
+        sweep_results.append(
+            {
+                "threshold": threshold,
+                "full": summary["full"],
+                "skip": summary["skip"],
+                "total": summary["total"],
+                "skip_ratio": summary["skip_ratio"],
+                "avg_raw_rel_l1": summary["raw_rel_l1_stats"]["avg"],
+                "avg_scaled_rel_l1": summary["scaled_rel_l1_stats"]["avg"],
+                "avg_decision_score": summary["decision_score_stats"]["avg"],
+                "report_path": str(result["report_path"]) if result["report_path"] is not None else None,
+                "image_path": str(result["image_path"]) if result["image_path"] is not None else None,
+                "curve_plot_path": str(result["curve_plot_path"]) if result["curve_plot_path"] is not None else None,
+                "diffusion_plot_path": str(result["diffusion_plot_path"]) if result["diffusion_plot_path"] is not None else None,
+                "diffusion_report_path": str(result["diffusion_report_path"]) if result["diffusion_report_path"] is not None else None,
+            }
+        )
+
+    print("[TeaCache][sweep] 汇总对比:")
+    for item in sweep_results:
+        print(
+            f"  - threshold={item['threshold']:.3f}: "
+            f"full={item['full']}, skip={item['skip']}, total={item['total']}, "
+            f"skip_ratio={item['skip_ratio']:.2%}, "
+            f"avg_raw={format_optional_float(item['avg_raw_rel_l1'])}, "
+            f"avg_scaled={format_optional_float(item['avg_scaled_rel_l1'])}, "
+            f"avg_score={format_optional_float(item['avg_decision_score'])}"
+        )
+
+    sweep_report_path = None
+    if REPORT_CONFIG["save_sweep_summary_json"]:
+        sweep_payload = {
+            "thresholds": thresholds,
+            "coefficients": list(TEACACHE_CONFIG["coefficients"]),
+            "generation": {
+                "num_inference_steps": GENERATION_CONFIG["num_inference_steps"],
+                "guidance_scale": GENERATION_CONFIG["guidance_scale"],
+                "seed": GENERATION_CONFIG["seed"],
+                "width": GENERATION_CONFIG["width"],
+                "height": GENERATION_CONFIG["height"],
+            },
+            "results": sweep_results,
+        }
+        sweep_report_path = save_report_json(sweep_payload, prefix="threshold_sweep_")
+        print(f"[TeaCache][sweep] 汇总 JSON 已保存: {sweep_report_path}")
+
+    return sweep_results, sweep_report_path
+
+
+def run_plain_generation(pipe):
+    """在关闭 TeaCache 时执行普通生成，同时输出同款扩散过程对比图。"""
+    print("TeaCache 未启用，开始普通生成...")
+    output = pipe(**build_generation_kwargs())  # type: ignore
+    image = output.images[0]  # type: ignore
+    image_path = save_output_image(image, prefix=OUTPUT_CONFIG["image_prefix"])
+    diffusion_result = maybe_save_diffusion_signal_comparison(
+        transformer=pipe.transformer,
+        run_label="plain",
+        threshold=None,
+        teacache_enabled=False,
+    )
+    diffusion_plot_path, diffusion_report_path, _ = diffusion_result
+    print(f"普通生成完成，图像已保存为 {image_path}")
+    return {
+        "image": image,
+        "image_path": image_path,
+        "diffusion_plot_path": diffusion_plot_path,
+        "diffusion_report_path": diffusion_report_path,
+    }
+
+
+def main():
+    """主入口：先跑一次主配置，可选再跑 threshold sweep。"""
+    if not torch.cuda.is_available():
+        raise RuntimeError("当前脚本需要可用的 CUDA 设备来运行。")
+
+    ensure_output_dirs()
+
+    print("正在初始化 ModularPipeline...")
+    pipe = ModularPipeline.from_pretrained(MODEL_CONFIG["local_model_path"])
+
+    print("正在载入底层组件权重...")
+    pipe.load_components(torch_dtype=MODEL_CONFIG["torch_dtype"], local_files_only=True)
+
+    pipe.guider.guidance_scale = GENERATION_CONFIG["guidance_scale"]
+    enable_signal_capture(
+        pipe.transformer,
+        num_steps=GENERATION_CONFIG["num_inference_steps"],
+        num_conditions=pipe.guider.num_conditions,
+    )
+    if TEACACHE_CONFIG["enabled"]:
+        enable_teacache(
+            pipe.transformer,
+            num_steps=GENERATION_CONFIG["num_inference_steps"],
+            num_conditions=pipe.guider.num_conditions,
+            rel_l1_thresh=TEACACHE_CONFIG["rel_l1_thresh"],
+            coefficients=TEACACHE_CONFIG["coefficients"],
+            print_step_logs=TEACACHE_CONFIG["print_step_logs"],
+        )
+
+    pipe = pipe.to(MODEL_CONFIG["device"])
+    print("模型已成功加载至 GPU")
+    print(
+        "当前配置: "
+        f"steps={GENERATION_CONFIG['num_inference_steps']}, "
+        f"guidance_scale={GENERATION_CONFIG['guidance_scale']}, "
+        f"threshold={TEACACHE_CONFIG['rel_l1_thresh']}, "
+        f"conditions={pipe.guider.num_conditions}, "
+        f"step_logs={TEACACHE_CONFIG['print_step_logs']}, "
+        f"sweep={THRESHOLD_SWEEP_CONFIG['enabled']}"
+    )
+
+    if TEACACHE_CONFIG["enabled"]:
+        main_result = run_generation(
+            pipe=pipe,
+            threshold=TEACACHE_CONFIG["rel_l1_thresh"],
+            print_step_logs=TEACACHE_CONFIG["print_step_logs"],
+            run_label="main",
+            print_detailed_summary=True,
+            save_image=True,
+        )
+        print(f"图像生成完毕并已保存为 {main_result['image_path']}")
+        if main_result["diffusion_plot_path"] is not None:
+            print(f"扩散过程对比图已保存为 {main_result['diffusion_plot_path']}")
+
+        if THRESHOLD_SWEEP_CONFIG["enabled"]:
+            run_threshold_sweep(pipe)
+    else:
+        plain_result = run_plain_generation(pipe)
+        if plain_result["diffusion_plot_path"] is not None:
+            print(f"普通生成的扩散过程对比图已保存为 {plain_result['diffusion_plot_path']}")
+
+
+if __name__ == "__main__":
+    main()

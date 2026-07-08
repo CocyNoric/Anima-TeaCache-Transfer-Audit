@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 本地模型目录不入仓库，避免超大文件阻塞 push。
+Anima-Base-v1.0-Diffusers/
+
+.idea/
+.vscode/
+.claude/
+
+.DS_Store
+Thumbs.db

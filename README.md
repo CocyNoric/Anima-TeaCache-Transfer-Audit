@@ -4,6 +4,11 @@
 
 This repository tests whether TeaCache's input-change proxy transfers to the local `Anima-Base-v1.0-Diffusers` image model.
 
+References:
+
+- TeaCache paper: [https://arxiv.org/abs/2411.19108](https://arxiv.org/abs/2411.19108)
+- TeaCache repository: [https://github.com/ali-vilab/TeaCache](https://github.com/ali-vilab/TeaCache)
+
 The current result is negative: a fourth-order polynomial can fit pooled scatter plots with high R², but the scatter plots are U-shaped / banana-shaped / bifurcated and Spearman correlation is near zero. In other words, the fitted relationship is dominated by denoising timestep structure, not by a stable monotonic proxy suitable for TeaCache skip decisions.
 
 ## Test environment

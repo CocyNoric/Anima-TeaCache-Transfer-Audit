@@ -4,6 +4,11 @@
 
 本项目测试 TeaCache 的 input-change proxy 是否能迁移到本地 `Anima-Base-v1.0-Diffusers` 图片模型。
 
+参考资料：
+
+- TeaCache 论文：[https://arxiv.org/abs/2411.19108](https://arxiv.org/abs/2411.19108)
+- TeaCache 仓库：[https://github.com/ali-vilab/TeaCache](https://github.com/ali-vilab/TeaCache)
+
 当前结论是负面的：四阶多项式可以在汇总散点上得到较高 R²，但散点图呈现 U 形、弯月形、双分叉或 banana-shape，且 Spearman 相关性接近 0。也就是说，拟合主要捕捉的是 denoising timestep 的阶段性轨迹，而不是一个适合 TeaCache 跳步决策的稳定单调 proxy。
 
 ## 测试环境

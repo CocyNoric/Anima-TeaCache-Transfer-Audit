@@ -26,7 +26,7 @@ Observed local environment:
 | transformers | 5.13.0 |
 | NumPy | 2.4.4 |
 | Matplotlib | 3.11.0 |
-| dtype | `torch.bfloat16` |
+| dtype | torch.bfloat16 |
 
 The scripts expect a local Diffusers model directory:
 
@@ -42,7 +42,7 @@ Main correlation run:
 - inference steps: 30
 - guidance scale: 1
 - image size: 864 x 1536
-- seeds: `10000 + prompt_index`
+- seeds: 10000 + prompt_index
 - samples per signal: 2900 relative-L1 pairs
 - model: local Anima Diffusers pipeline using `CosmosTransformer3DModel`
 
@@ -51,8 +51,8 @@ Proxy signals tested:
 - raw noisy latent
 - patch-embedded noisy token
 - raw timestep
-- `temb`
-- `embedded_timestep`
+- temb
+- embedded_timestep
 - text embedding
 - timestep-embedding modulated noisy input (`block0.norm1` output)
 
@@ -83,7 +83,7 @@ Latest CFG=1 correlation summary:
 | raw noisy latent | 0.5337 | -0.0051 | 0.7211 | 0.8495 |
 | timestep | 0.7720 | 0.0135 | 0.8190 | 0.8337 |
 | embedded timestep | 0.4696 | 0.0411 | 0.8420 | 0.7845 |
-| `temb` | 0.7260 | 0.0704 | 0.8293 | 0.7440 |
+| temb | 0.7260 | 0.0704 | 0.8293 | 0.7440 |
 | timestep-embedding modulated noisy input | 0.7453 | 0.0552 | 0.7657 | 0.7251 |
 
 ### Target: block-stack residual
@@ -94,7 +94,7 @@ Latest CFG=1 correlation summary:
 | raw noisy latent | 0.6761 | 0.0491 | 0.8233 | 0.8793 |
 | timestep | 0.9062 | 0.0757 | 0.9720 | 0.8759 |
 | embedded timestep | 0.6283 | 0.1131 | 0.9606 | 0.8710 |
-| `temb` | 0.8677 | 0.1443 | 0.9718 | 0.8612 |
+| temb | 0.8677 | 0.1443 | 0.9718 | 0.8612 |
 | timestep-embedding modulated noisy input | 0.8767 | 0.1325 | 0.9589 | 0.8515 |
 
 `text_embedding` is not useful as a timestep-to-timestep proxy because it is constant across denoising steps for a fixed prompt.

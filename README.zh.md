@@ -51,8 +51,8 @@ Anima-Base-v1.0-Diffusers/
 - 原始 noisy latent
 - patch-embedded noisy token
 - 原始 timestep
-- `temb`
-- `embedded_timestep`
+- temb
+- embedded_timestep
 - text embedding
 - timestep-embedding modulated noisy input，即 `block0.norm1` 输出
 
@@ -83,7 +83,7 @@ Anima-Base-v1.0-Diffusers/
 | raw noisy latent | 0.5337 | -0.0051 | 0.7211 | 0.8495 |
 | timestep | 0.7720 | 0.0135 | 0.8190 | 0.8337 |
 | embedded timestep | 0.4696 | 0.0411 | 0.8420 | 0.7845 |
-| `temb` | 0.7260 | 0.0704 | 0.8293 | 0.7440 |
+| temb | 0.7260 | 0.0704 | 0.8293 | 0.7440 |
 | timestep-embedding modulated noisy input | 0.7453 | 0.0552 | 0.7657 | 0.7251 |
 
 ### Target：block-stack residual
@@ -94,7 +94,7 @@ Anima-Base-v1.0-Diffusers/
 | raw noisy latent | 0.6761 | 0.0491 | 0.8233 | 0.8793 |
 | timestep | 0.9062 | 0.0757 | 0.9720 | 0.8759 |
 | embedded timestep | 0.6283 | 0.1131 | 0.9606 | 0.8710 |
-| `temb` | 0.8677 | 0.1443 | 0.9718 | 0.8612 |
+| temb | 0.8677 | 0.1443 | 0.9718 | 0.8612 |
 | timestep-embedding modulated noisy input | 0.8767 | 0.1325 | 0.9589 | 0.8515 |
 
 `text_embedding` 对固定 prompt 来说在 denoising 过程中基本不变，因此不适合作为 timestep-to-timestep change proxy。

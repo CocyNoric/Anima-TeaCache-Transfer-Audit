@@ -9,7 +9,7 @@ References:
 - TeaCache paper: [https://arxiv.org/abs/2411.19108](https://arxiv.org/abs/2411.19108)
 - TeaCache repository: [https://github.com/ali-vilab/TeaCache](https://github.com/ali-vilab/TeaCache)
 
-The current result is negative: a fourth-order polynomial can fit pooled scatter plots with high R², but the scatter plots are U-shaped / banana-shaped / bifurcated and Spearman correlation is near zero. In other words, the fitted relationship is dominated by denoising timestep structure, not by a stable monotonic proxy suitable for TeaCache skip decisions.
+The current result is negative for direct transfer: on Anima, the timestep-embedding modulated noisy input does not track the final model output trend well. Other captured inputs also fail to consistently reflect the output trend. Since TeaCache relies on a cheap input-side signal to estimate output/residual changes before deciding whether cached outputs can be reused, this prerequisite is not supported in this experiment.
 
 ## Test environment
 
@@ -63,6 +63,16 @@ Targets tested:
 
 ## Key result
 
+### Per-timestep signal comparison
+
+The single-prompt signal plot below compares the final model output, block-stack residual, the TeaCache-style timestep-embedding modulated noisy input, and several other candidate inputs.
+
+![Per-timestep input signal comparison](output/timestep_l1_signal_reports/timestep_l1_signals_7.png)
+
+Unlike the TeaCache paper's Open-Sora example, the green timestep-embedding modulated noisy input curve does not reliably follow the blue model-output curve on this Anima image model. The experiment also captures raw noisy latent, patch-embedded noisy token, timestep, `temb`, `embedded_timestep`, and text embedding; none of these inputs provides a consistently aligned trend with the final output. The block-stack residual behaves differently again, so it does not rescue the original one-dimensional proxy assumption.
+
+### Batch correlation summary
+
 Latest CFG=1 correlation summary:
 
 ### Target: final model output
@@ -91,20 +101,15 @@ Latest CFG=1 correlation summary:
 
 ## Interpretation
 
-High polynomial R² alone is not enough for TeaCache. TeaCache skip decisions need a roughly monotonic proxy:
+TeaCache does not merely need a curve that can be fitted after the fact. Its cache decision assumes that a cheap input-side signal can estimate the change of the expensive model output or residual closely enough to identify cache-safe regions.
 
-```text
-small input change -> small output/residual change
-large input change -> large output/residual change
-```
-
-The observed scatter plots do not satisfy this. They form U-shaped / banana-shaped / bifurcated manifolds, while Spearman correlations remain close to zero. This means a polynomial can trace the global denoising trajectory, but the proxy does not reliably rank safe vs unsafe timesteps.
+The per-timestep plots do not support that assumption for this Anima image model. The TeaCache-style timestep-embedding modulated noisy input does not track the final output trend as clearly as reported in the TeaCache paper's video examples, and the other captured inputs do not provide a better trend match. The batch scatter plots can still achieve high polynomial R², but that mainly shows that a global denoising trajectory can be fitted; it does not demonstrate that an input-side proxy is reliable enough for skip decisions here.
 
 The timestep itself is highly predictive of residual magnitude, which further suggests that the fit is mostly scheduler/timestep-driven rather than content-proxy-driven.
 
 ## Conclusion
 
-TeaCache's original one-dimensional proxy, especially the timestep-embedding modulated noisy input, does not directly transfer to this Anima image model.
+In this experiment, the prerequisite for directly applying TeaCache is not supported: no captured input signal, including the timestep-embedding modulated noisy input, reliably reflects the output/residual change trend on this Anima image model.
 
 A cache method may still be possible, but it should not be presented as a successful TeaCache reproduction. More plausible directions are:
 

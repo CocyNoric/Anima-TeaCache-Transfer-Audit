@@ -9,7 +9,7 @@
 - TeaCache 论文：[https://arxiv.org/abs/2411.19108](https://arxiv.org/abs/2411.19108)
 - TeaCache 仓库：[https://github.com/ali-vilab/TeaCache](https://github.com/ali-vilab/TeaCache)
 
-当前结论是负面的：四阶多项式可以在汇总散点上得到较高 R²，但散点图呈现 U 形、弯月形、双分叉或 banana-shape，且 Spearman 相关性接近 0。也就是说，拟合主要捕捉的是 denoising timestep 的阶段性轨迹，而不是一个适合 TeaCache 跳步决策的稳定单调 proxy。
+当前结论是：TeaCache 的直接迁移在本实验中没有得到支持。在 Anima 上，timestep-embedding modulated noisy input 不能很好地跟随最终 model output 的变化趋势；其他被捕捉的输入信号也没有稳定反映 output 趋势。由于 TeaCache 依赖一个廉价的 input-side signal 来估计 output/residual change，并据此判断是否可以复用 cache，因此这个前提在当前实验中不成立。
 
 ## 测试环境
 
@@ -63,6 +63,16 @@ Anima-Base-v1.0-Diffusers/
 
 ## 核心结果
 
+### 逐 timestep 信号对比
+
+下图比较了最终 model output、transformer block-stack residual、TeaCache 风格的 timestep-embedding modulated noisy input，以及其他候选输入信号。
+
+![逐 timestep 输入信号对比](output/timestep_l1_signal_reports/timestep_l1_signals_7.png)
+
+与 TeaCache 论文中 Open-Sora 示例不同，在这个 Anima 图片模型上，绿色的 timestep-embedding modulated noisy input 曲线不能稳定跟随蓝色的 model output 曲线。实验同时捕捉了原始 noisy latent、patch-embedded noisy token、timestep、`temb`、`embedded_timestep` 和 text embedding；这些输入信号也没有一个能稳定反映最终 output 的变化趋势。block-stack residual 的趋势也与最终 output 存在差异，因此也无法挽救原始一维 proxy 假设。
+
+### 批量相关性结果
+
 最新 CFG=1 相关性结果如下。
 
 ### Target：最终 model output
@@ -91,20 +101,15 @@ Anima-Base-v1.0-Diffusers/
 
 ## 结果解读
 
-高 polynomial R² 本身不足以说明 TeaCache proxy 成立。TeaCache 跳步决策需要的是近似单调关系：
+TeaCache 需要的不只是事后可以被曲线拟合的数据。它的 cache 决策依赖一个廉价的 input-side signal，用它近似估计昂贵的 model output 或 residual 的变化，从而判断哪些阶段可以安全复用 cache。
 
-```text
-input change 小 -> output/residual change 小
-input change 大 -> output/residual change 大
-```
-
-但当前观察到的散点图并不满足这个条件。散点呈现 U 形、弯月形、双分叉或 banana-shape，同时 Spearman 相关性接近 0。这说明多项式可以拟合整体 denoising 轨迹，却不能可靠地区分哪些 timestep 适合跳过、哪些不适合跳过。
+当前逐 timestep 曲线不支持这个前提。在这个 Anima 图片模型上，TeaCache 风格的 timestep-embedding modulated noisy input 并没有像论文视频示例中那样清晰追踪最终 output 趋势；其他捕捉到的输入信号也没有提供更好的趋势匹配。批量散点图虽然可以得到较高 polynomial R²，但这更多说明整体 denoising 轨迹可以被拟合，并不能说明某个 input-side proxy 足够可靠，可以用于跳步决策。
 
 此外，timestep 本身对 residual magnitude 有很强预测能力，这进一步说明拟合结果主要由 scheduler/timestep 阶段驱动，而不是由内容相关的 input proxy 驱动。
 
 ## 结论
 
-TeaCache 原始的一维 proxy，尤其是 timestep-embedding modulated noisy input，并不能直接迁移到这个 Anima 图片模型上。
+在本实验中，直接应用 TeaCache 的前提没有得到支持：包括 timestep-embedding modulated noisy input 在内，没有一个被捕捉的输入信号能可靠反映 Anima 图片模型上的 output/residual change 趋势。
 
 缓存方法仍然可能存在，但不应将当前结果描述为成功复现 TeaCache。更合理的后续方向包括：
 

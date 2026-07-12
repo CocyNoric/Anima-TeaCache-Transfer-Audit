@@ -1,5 +1,8 @@
 # Anima TeaCache Transfer Audit
 
+> **Update Notice (July 12, 2026, 8:00 PM, UTC+8)**
+>
+> Some conclusions presented in this article are not sufficiently supported, and certain statements may contain factual errors or logical fallacies. As new information and research continue to emerge, some views may no longer be accurate or applicable. Readers are encouraged to approach the content with caution and independently verify it against the latest reliable sources. This article will be revised and updated as new evidence and research become available.
 > Disclaimer: This project was completed with AI assistance. Due to the author's limited knowledge, the conclusions may be insufficient or incomplete.
 
 This repository tests whether TeaCache's input-change proxy transfers to the local `Anima-Base-v1.0-Diffusers` image model.

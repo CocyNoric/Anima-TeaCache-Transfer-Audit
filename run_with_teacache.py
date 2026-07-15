@@ -1,9 +1,10 @@
 import json
+import os
 import types
 from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 import numpy as np
 import torch
 from diffusers import ModularPipeline  # type: ignore
@@ -24,10 +25,18 @@ MODEL_CONFIG = {
     "torch_dtype": torch.bfloat16,
 }
 
+# 推理提示词配置，区分正向提示词与负向提示词。
+PROMPT_CONFIG = {
+    "prompt": (
+        r"masterpiece, best quality, score_7, safe,very aesthetic, masterpiece, best quality, ultra-detailed,pale_skin,fair_skin, high contrast,huge filesize,hatsune miku,hiramado miku,kowareta sekai to utaenai miku,project sekai,vocaloid,1girl,absurdly long hair,baby's-breath,backlighting,bare shoulders,basil leaf,blue eyes,blue hair,blue theme,blurry,blurry background,bokeh,bouquet,closed mouth,daisy \(flower\),depth of field,detached sleeves,dot nose,double horizontal stripe,elbow gloves,eyelashes,falling petals,floating,floating hair,floating object,floating window,flower,gloves,gold trim,hair between eyes,hair ornament,hair ribbon,half-closed eyes,happy,head tilt,high collar,holding,holding bouquet,leaf,light particles,lily \(flower\),limited palette,long hair,neck ribbon,official alternate costume,official alternate hairstyle,olive,pale color,pastel colors,petals,ribbon,sidelocks,smile,solo,straight-on,straight hair,striped ribbon,twintails,upper body,very long hair,white flower,white gloves,white petals,white ribbon,white theme,wide sleeves,window,x hair ornament,yellow ribbon,yellow theme,dark,, (masterpiece, best quality, amazing quality, very aesthetic, extremely detailed, very detailed, absurdres, newest, highres, score_9, score_8,score_7,year2025),(anime screenshot:2),official art,Blurry up close,dynamic pose,dynamic angle, masterpiece, best, newest, absurdres, highres, highly detailed, quality, @Nyte Tyde, Motion Trail, Ghosting Effect, No lineart"
+    ),
+    "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, chromatic aberration",
+}
+
 GENERATION_CONFIG = {
     "num_inference_steps": 30,
-    "guidance_scale": 4.5,
-    "seed": 12123,
+    "guidance_scale": 4.0,
+    "seed": 42,
     "width": 864,
     "height": 1536,
 }
@@ -44,8 +53,8 @@ GENERATION_CONFIG = {
 # - 按多组阈值做扫描对比；
 # - 导出 JSON 报告，便于重新拟合 coefficients。
 TEACACHE_CONFIG = {
-    "enabled": False,
-    "rel_l1_thresh": 0.15,
+    "enabled": True,
+    "rel_l1_thresh": 0.05,
     "coefficients": [16.440769544691957, -21.14123745515793, 13.006701290921894, -1.6731977662609427, 0.08632681059623949],
     # 是否逐步打印每次 transformer 调用的 TeaCache 决策。
     # 在 CFG / guider 带来多条件分支时，会额外打印 step 与 condition 编号。
@@ -56,8 +65,8 @@ TEACACHE_CONFIG = {
 # 因此能够反映真实的跳步行为，但总耗时会随阈值数量线性增长。
 # 默认关闭，需要时手动打开。
 THRESHOLD_SWEEP_CONFIG = {
-    "enabled": False,
-    "thresholds": [0.10, 0.15, 0.20, 0.25, 0.30],
+    "enabled": True,
+    "thresholds": [0.046, 0.047, 0.048, 0.049, 0.05, 0.051, 0.052, 0.053, 0.054, 0.055],
     "print_step_logs": False,
     "print_detailed_summary": False,
     "save_images": True,
@@ -71,33 +80,14 @@ REPORT_CONFIG = {
     "save_sweep_summary_json": True,
 }
 
-# 推理提示词配置，区分正向提示词与负向提示词。
-PROMPT_CONFIG = {
-    "prompt": (
-        r"newest, best quality, masterpiece, highres, absurdres, score_7,"
-        r"1girl,solo,black short hair with two side up,pink-to-purple gradient eyes,blush,wearing a soft cream-colored apron over a sage green dress,a woven sun hat with a ribbon,holding a watering can,standing among shelves of blooming flowers,gentle peaceful smile,looking slightly down at a potted rose,foreground large out-of-focus hydrangea blooms and fallen petals heavily blurred with soft floral bokeh,middle ground the girl sharply detailed,her apron,flowers,and serene expression crisp,background a sunlit greenhouse with vines hanging from the ceiling dissolved into warm green haze,translucent layered garden vellum,overlapping faded flower and watering can sketches,soft morning sunlight,sage green,cream white,and soft lavender palette,translucent vellum paper collage style. A gentle flower shop girl tends to her blooming treasures,her two-side-up black hair peeking from under her sun hat. The blurred hydrangeas in front create a lush depth,while her sharp figure radiates quiet kindness,and the greenhouse fades into a sunlit dream. Layered vellum and floral sketches craft a serene,wholesome,and enchantingly peaceful atmosphere"
-    ),
-    "negative_prompt": (
-        r"worst quality, low quality, score_1, score_2, score_3, "
-        r"blurry, jpeg artifacts, sepia, bad anatomy, bad proportions, multiple fingers, "
-        r"extra leg, third leg"
-    ),
-}
-
 # 输出目录与文件名前缀配置。
 OUTPUT_CONFIG = {
-    "dir": script_dir / "output",
-    "image_prefix": "output_",
-    "report_dir": script_dir / "output" / "teacache_reports",
-    "fit_curve_report_path": script_dir / "output" / "teacache_reports" / "fit_raw_l1_curve.json",
-    "curve_plot_prefix": "raw_l1_curve_compare_",
-    "signal_plot_dir": script_dir / "output" / "diffusion_signal_compare",
-    "signal_plot_prefix": "diffusion_signal_compare_",
-    "signal_report_prefix": "diffusion_signal_report_",
+    "dir": script_dir / "outputs",
+    "runs_dir": script_dir / "outputs" / "run_with_teacache" / "runs",
+    "sweeps_dir": script_dir / "outputs" / "run_with_teacache" / "sweeps",
 }
 
-# 扩散信号对比图的开关与报告配置。
-DIFFUSION_PLOT_CONFIG = {
+DIFFUSION_SIGNAL_REPORT_CONFIG = {
     "enabled": True,
     "save_json_report": True,
 }
@@ -145,7 +135,7 @@ def max_or_none(values):
 
 def threshold_tag(threshold):
     """把 threshold 转成适合文件名的标签。"""
-    return f"t{threshold:.3f}".replace(".", "p")
+    return f"{threshold:.3f}".replace(".", "p")
 
 
 def build_generation_kwargs():
@@ -587,83 +577,121 @@ def print_teacache_summary(summary, title, detailed):
 
 
 # ====================================================================
-# [输出与绘图] 统一管理文件落盘、曲线整理与可视化生成
-# 包括生成图像、TeaCache 报告、raw L1 对比图和扩散信号对比图。
+# [输出与报告] 统一管理运行目录、生成图像与 JSON 数据落盘
 # ====================================================================
 def ensure_output_dirs():
     """创建输出目录。"""
-    OUTPUT_CONFIG["dir"].mkdir(parents=True, exist_ok=True)
-    OUTPUT_CONFIG["report_dir"].mkdir(parents=True, exist_ok=True)
-    OUTPUT_CONFIG["signal_plot_dir"].mkdir(parents=True, exist_ok=True)
+    for directory in OUTPUT_CONFIG.values():
+        directory.mkdir(parents=True, exist_ok=True)
 
 
 def next_available_path(directory, prefix, suffix):
     """生成一个不会覆盖旧文件的输出路径。"""
-    ensure_output_dirs()
+    directory.mkdir(parents=True, exist_ok=True)
     index = 1
     while (directory / f"{prefix}{index}{suffix}").exists():
         index += 1
     return directory / f"{prefix}{index}{suffix}"
 
 
-def save_report_json(payload, prefix, directory=None):
-    """把一次运行的 TeaCache 报告存成 JSON。"""
-    report_dir = OUTPUT_CONFIG["report_dir"] if directory is None else directory
-    report_path = next_available_path(report_dir, prefix, ".json")
-    report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-    return report_path
+def create_run_directory(base_directory):
+    """创建带 UTC run ID 的唯一目录。"""
+    base_directory.mkdir(parents=True, exist_ok=True)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    candidate = base_directory / run_id
+    suffix = 1
+    while candidate.exists():
+        candidate = base_directory / f"{run_id}-{suffix:02d}"
+        suffix += 1
+    candidate.mkdir()
+    return candidate.name, candidate
 
 
-def save_output_image(image, prefix):
-    """保存生成图像。"""
+def json_compatible(value):
+    """把 pipeline config 转为可写入 JSON 的值。"""
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, Path):
+        return value.as_posix()
+    if isinstance(value, dict):
+        return {str(key): json_compatible(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_compatible(item) for item in value]
+    if hasattr(value, "to_dict"):
+        return json_compatible(value.to_dict())
+    return str(value)
+
+
+def write_json_atomic(path, payload):
+    """在同目录原子写入 JSON。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = path.with_name(f".{path.name}.tmp")
+    temporary_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(temporary_path, path)
+
+
+def artifact_path(path):
+    """返回相对 outputs 根目录的 POSIX 路径。"""
+    return path.relative_to(OUTPUT_CONFIG["dir"]).as_posix()
+
+
+def build_generation_metadata(pipe):
+    """从当前 pipeline 和生成配置构造复现信息。"""
+    scheduler = getattr(pipe, "scheduler", None)
+    if scheduler is None:
+        components = getattr(pipe, "components", {})
+        scheduler = components.get("scheduler") if hasattr(components, "get") else None
+    scheduler_config = getattr(scheduler, "config", {}) if scheduler is not None else {}
+    transformer = getattr(pipe, "transformer", None)
+    return {
+        "model": {
+            "path": MODEL_CONFIG["local_model_path"].relative_to(script_dir).as_posix(),
+            "pipeline_class": type(pipe).__name__,
+            "transformer_class": type(transformer).__name__ if transformer is not None else None,
+            "device": MODEL_CONFIG["device"],
+            "torch_dtype": str(MODEL_CONFIG["torch_dtype"]),
+        },
+        "scheduler": {
+            "class_name": type(scheduler).__name__ if scheduler is not None else None,
+            "config": json_compatible(dict(scheduler_config)),
+        },
+        "num_inference_steps": GENERATION_CONFIG["num_inference_steps"],
+        "guidance_scale": GENERATION_CONFIG["guidance_scale"],
+        "width": GENERATION_CONFIG["width"],
+        "height": GENERATION_CONFIG["height"],
+        "negative_prompt": PROMPT_CONFIG["negative_prompt"],
+        "prompts": [PROMPT_CONFIG["prompt"]],
+        "seeds": [GENERATION_CONFIG["seed"]],
+        "seed_policy": "configured seed",
+    }
+
+
+def build_artifacts(images=None, plots=None, reports=None):
+    """构造统一的 artifact 相对路径索引。"""
+    return {
+        "images": [artifact_path(path) for path in images or [] if path is not None],
+        "plots": [artifact_path(path) for path in plots or [] if path is not None],
+        "reports": [artifact_path(path) for path in reports or [] if path is not None],
+    }
+
+
+def save_numbered_output_image(image, teacache_enabled, threshold):
+    """把 main/plain 图片保存到 outputs 根目录。"""
+    state = "on" if teacache_enabled else "off"
+    actual_threshold = float(threshold) if teacache_enabled else 0.0
+    prefix = f"teacache_{state}_{GENERATION_CONFIG['seed']}_{threshold_tag(actual_threshold)}_"
     save_path = next_available_path(OUTPUT_CONFIG["dir"], prefix, ".png")
     image.save(save_path)
     return save_path
 
 
-def extract_runtime_raw_curve(summary):
-    """从 TeaCache 汇总结果中提取逐步 raw L1 曲线。"""
-    return [
-        {
-            "step": int(item["step_number"]),
-            "raw_rel_l1": item["avg_raw_rel_l1"],
-        }
-        for item in summary["per_step"]
-        if item["avg_raw_rel_l1"] is not None
-    ]
-
-
-def print_runtime_raw_curve(curve, run_label):
-    """打印当前运行的逐步 raw L1 曲线。"""
-    print(f"[TeaCache][{run_label}] runtime raw L1 curve:")
-    for point in curve:
-        print(f"  - step {point['step']:02d}: raw_rel_l1={point['raw_rel_l1']:.8f}")
-
-
-def save_raw_l1_curve_comparison(fit_curve, runtime_curve, run_label, threshold):
-    """把拟合脚本曲线与当前运行曲线绘制到同一张图中。"""
-    fit_steps = fit_curve["steps"]
-    fit_input_values = fit_curve["fit_raw_input_rel_l1_avg"]
-    fit_output_values = fit_curve["fit_raw_output_rel_l1_avg"]
-    runtime_steps = [point["step"] for point in runtime_curve]
-    runtime_values = [point["raw_rel_l1"] for point in runtime_curve]
-
-    plt.clf()
-    plt.figure(figsize=(10, 6))
-    plt.plot(fit_steps, fit_input_values, marker="o", label="fit script raw input L1")
-    plt.plot(fit_steps, fit_output_values, marker="o", label="fit script raw residual output L1")
-    plt.plot(runtime_steps, runtime_values, marker="x", label="TeaCache runtime raw L1")
-    plt.xlabel("denoising step")
-    plt.ylabel("relative L1")
-    plt.title(f"Raw L1 curve comparison ({run_label}, threshold={threshold:.3f})")
-    plt.grid(True, alpha=0.3)
-    plt.legend()
-    plt.tight_layout()
-
-    plot_path = next_available_path(OUTPUT_CONFIG["report_dir"], OUTPUT_CONFIG["curve_plot_prefix"], ".png")
-    plt.savefig(plot_path)
-    plt.close()
-    return plot_path
+def save_sweep_image(image, sweep_directory, threshold):
+    """把 sweep 图片以固定 threshold 文件名写入本次 run 目录。"""
+    save_path = sweep_directory / (
+        f"teacache_on_{GENERATION_CONFIG['seed']}_{threshold_tag(threshold)}.png"
+    )
+    image.save(save_path)
+    return save_path
 
 
 def summarize_signal_capture_records(signal_records, num_steps, num_conditions):
@@ -695,152 +723,98 @@ def summarize_signal_capture_records(signal_records, num_steps, num_conditions):
     }
 
 
-
-def build_strict_diffusion_signal_plot_payload(signal_summary):
-    """基于 transformer_cosmos.py 的真实张量定义构造绘图数据。"""
+def build_diffusion_signal_payload(signal_summary):
+    """构造四种扩散信号的数值数据。"""
     per_step = signal_summary["per_step"]
-    diffusion_percent = [item["step_fraction"] * 100.0 for item in per_step]
-
     return {
         "steps": [item["step_number"] for item in per_step],
-        "diffusion_percent": diffusion_percent,
+        "diffusion_percent": [item["step_fraction"] * 100.0 for item in per_step],
         "model_output": [item["model_output_rel_l1"] for item in per_step],
         "timestep_embedding": [item["timestep_embedding_rel_l1"] for item in per_step],
-        "timestep_embedding_modulated_noisy_input": [item["modulated_noisy_input_rel_l1"] for item in per_step],
+        "timestep_embedding_modulated_noisy_input": [
+            item["modulated_noisy_input_rel_l1"] for item in per_step
+        ],
         "noisy_input": [item["noisy_input_rel_l1"] for item in per_step],
     }
 
 
-def save_diffusion_signal_comparison_plot(plot_payload, run_label, teacache_enabled, threshold):
-    """绘制四条扩散信号对比曲线并保存为图片。"""
-    diffusion_percent = plot_payload["diffusion_percent"]
+def maybe_save_diffusion_signal_report(
+    pipe,
+    run_id,
+    run_label,
+    threshold,
+    teacache_enabled,
+    image_path,
+    report_path,
+):
+    """在已启用信号采集时保存扩散信号 JSON。"""
+    if not DIFFUSION_SIGNAL_REPORT_CONFIG["enabled"]:
+        return None, None
 
-    plt.clf()
-    plt.figure(figsize=(8.5, 8))
-    plt.plot(diffusion_percent, plot_payload["model_output"], linewidth=2.2, label="model output")
-    plt.plot(diffusion_percent, plot_payload["timestep_embedding"], linewidth=2.2, label="timestep embedding")
-    plt.plot(
-        diffusion_percent,
-        plot_payload["timestep_embedding_modulated_noisy_input"],
-        linewidth=2.2,
-        label="timestep-embedding\nmodulated noisy input",
-    )
-    plt.plot(diffusion_percent, plot_payload["noisy_input"], linewidth=2.2, label="noisy input")
-
-    plt.xlabel("diffusion process (%)")
-    plt.ylabel("difference (L1 rel)")
-    title_suffix = "TeaCache ON" if teacache_enabled else "TeaCache OFF"
-    title_detail = f"{title_suffix}, threshold={threshold:.3f}" if threshold is not None else title_suffix
-    plt.title(f"Diffusion signal comparison ({run_label}, {title_detail})")
-    plt.xlim(diffusion_percent[0], diffusion_percent[-1])
-    plt.ylim(bottom=0)
-    plt.grid(True, alpha=0.25)
-    plt.legend()
-    plt.tight_layout()
-
-    plot_path = next_available_path(OUTPUT_CONFIG["signal_plot_dir"], OUTPUT_CONFIG["signal_plot_prefix"], ".png")
-    plt.savefig(plot_path, dpi=180)
-    plt.close()
-    return plot_path
-
-
-def maybe_save_diffusion_signal_comparison(transformer, run_label, threshold, teacache_enabled):
-    """在已启用信号采集时，按需保存扩散信号对比图及其 JSON 报告。"""
-    if not DIFFUSION_PLOT_CONFIG["enabled"]:
-        return None, None, None
-
+    transformer = pipe.transformer
     signal_records = [dict(record) for record in getattr(transformer, "signal_capture_records", [])]
     if not signal_records:
-        print(f"[TeaCache][{run_label}] 未采集到严格定义四条曲线数据，跳过扩散过程对比图")
-        return None, None, None
+        print(f"[TeaCache][{run_label}] 未采集到严格定义四条曲线数据，跳过扩散过程报告")
+        return None, None
 
     signal_summary = summarize_signal_capture_records(
         signal_records=signal_records,
         num_steps=transformer.signal_capture_num_steps,
         num_conditions=transformer.signal_capture_num_conditions,
     )
-    plot_payload = build_strict_diffusion_signal_plot_payload(signal_summary)
-    plot_path = save_diffusion_signal_comparison_plot(
-        plot_payload,
-        run_label=run_label,
-        teacache_enabled=teacache_enabled,
-        threshold=threshold,
-    )
+    signal_payload = build_diffusion_signal_payload(signal_summary)
 
-    report_path = None
-    if DIFFUSION_PLOT_CONFIG["save_json_report"]:
+    if DIFFUSION_SIGNAL_REPORT_CONFIG["save_json_report"]:
         report_payload = {
+            "run_id": run_id,
+            "path_base": "outputs",
             "run_label": run_label,
-            "teacache_enabled": bool(teacache_enabled),
-            "threshold": float(threshold) if threshold is not None else None,
-            "plot_path": str(plot_path),
+            "generation": build_generation_metadata(pipe),
+            "teacache": {
+                "enabled": bool(teacache_enabled),
+                "threshold": float(threshold) if teacache_enabled else 0.0,
+            },
+            "artifacts": build_artifacts(images=[image_path], reports=[report_path]),
             "signal_summary": signal_summary,
-            "signals": plot_payload,
+            "signals": signal_payload,
         }
-        report_path = save_report_json(
-            report_payload,
-            prefix=OUTPUT_CONFIG["signal_report_prefix"],
-            directory=OUTPUT_CONFIG["signal_plot_dir"],
-        )
+        write_json_atomic(report_path, report_payload)
+        print(f"[TeaCache][{run_label}] 扩散过程数据已保存: {report_path}")
+        return report_path, signal_summary
 
-    print(f"[TeaCache][{run_label}] 严格定义扩散过程对比图已保存: {plot_path}")
-    if report_path is not None:
-        print(f"[TeaCache][{run_label}] 严格定义扩散过程数据已保存: {report_path}")
-    return plot_path, report_path, signal_summary
-
-
-def maybe_save_raw_l1_curve_comparison(summary, run_label, threshold):
-    """在存在拟合参考曲线时，保存 raw L1 同图对比结果。"""
-    runtime_curve = extract_runtime_raw_curve(summary)
-    print_runtime_raw_curve(runtime_curve, run_label)
-
-    fit_curve_path = OUTPUT_CONFIG["fit_curve_report_path"]
-    if not fit_curve_path.exists():
-        print(f"[TeaCache][{run_label}] 未找到拟合脚本曲线，跳过同图对比: {fit_curve_path}")
-        return None
-
-    fit_curve = json.loads(fit_curve_path.read_text(encoding="utf-8"))
-    plot_path = save_raw_l1_curve_comparison(fit_curve, runtime_curve, run_label, threshold)
-    print(f"[TeaCache][{run_label}] raw L1 三曲线对比图已保存: {plot_path}")
-    return plot_path
+    return None, signal_summary
 
 
 def build_run_report(
+    pipe,
+    run_id,
     run_label,
     threshold,
     summary,
     step_records,
     num_conditions,
-    curve_plot_path=None,
-    diffusion_plot_path=None,
-    diffusion_report_path=None,
+    image_path,
+    report_path,
+    diffusion_report_path,
 ):
-    """构造单次运行的结构化报告。"""
+    """构造单次 TeaCache 运行的结构化报告。"""
     return {
+        "run_id": run_id,
+        "path_base": "outputs",
         "run_label": run_label,
-        "model": {
-            "local_model_path": str(MODEL_CONFIG["local_model_path"]),
-            "device": MODEL_CONFIG["device"],
-            "torch_dtype": str(MODEL_CONFIG["torch_dtype"]),
-        },
-        "generation": {
-            "num_inference_steps": GENERATION_CONFIG["num_inference_steps"],
-            "guidance_scale": GENERATION_CONFIG["guidance_scale"],
-            "seed": GENERATION_CONFIG["seed"],
-            "width": GENERATION_CONFIG["width"],
-            "height": GENERATION_CONFIG["height"],
-        },
+        "generation": build_generation_metadata(pipe),
         "teacache": {
             "enabled": True,
             "threshold": float(threshold),
             "num_conditions": int(num_conditions),
             "coefficients": list(TEACACHE_CONFIG["coefficients"]),
         },
+        "artifacts": build_artifacts(
+            images=[image_path],
+            reports=[report_path, diffusion_report_path],
+        ),
         "summary": summary,
         "step_records": step_records,
-        "curve_plot_path": str(curve_plot_path) if curve_plot_path is not None else None,
-        "diffusion_signal_plot_path": str(diffusion_plot_path) if diffusion_plot_path is not None else None,
-        "diffusion_signal_report_path": str(diffusion_report_path) if diffusion_report_path is not None else None,
     }
 
 
@@ -1085,18 +1059,57 @@ def enable_teacache(transformer, num_steps, num_conditions, rel_l1_thresh, coeff
     register_teacache_step_logger(transformer)
 
 
-def run_generation(pipe, threshold, print_step_logs, run_label, print_detailed_summary, save_image):
-    """运行一次生成，返回 image / summary / 报告路径。"""
+def run_generation(
+    pipe,
+    run_id,
+    output_directory,
+    threshold,
+    print_step_logs,
+    run_label,
+    print_detailed_summary,
+    save_image,
+    sweep=False,
+):
+    """运行一次 TeaCache 生成并保存图片与数值报告。"""
     transformer = pipe.transformer
     set_teacache_runtime_options(
         transformer,
         rel_l1_thresh=threshold,
         print_step_logs=print_step_logs,
     )
+    reset_signal_capture_runtime_state(transformer)
 
     print(f"开始运行 {run_label}: threshold={threshold:.6f}, step_logs={print_step_logs}")
     output = pipe(**build_generation_kwargs())  # type: ignore
     image = output.images[0]  # type: ignore
+
+    image_path = None
+    if save_image:
+        image_path = (
+            save_sweep_image(image, output_directory, threshold)
+            if sweep
+            else save_numbered_output_image(image, teacache_enabled=True, threshold=threshold)
+        )
+        print(f"[TeaCache][{run_label}] 图像已保存: {image_path}")
+
+    report_directory = output_directory / "report" if sweep else output_directory
+    report_directory.mkdir(parents=True, exist_ok=True)
+    tag = threshold_tag(threshold)
+    report_path = report_directory / (
+        f"teacache_report_{tag}.json" if sweep else "teacache_report.json"
+    )
+    diffusion_report_path = report_directory / (
+        f"diffusion_signal_report_{tag}.json" if sweep else "diffusion_signal_report.json"
+    )
+    saved_diffusion_report_path, _ = maybe_save_diffusion_signal_report(
+        pipe=pipe,
+        run_id=run_id,
+        run_label=run_label,
+        threshold=threshold,
+        teacache_enabled=True,
+        image_path=image_path,
+        report_path=diffusion_report_path,
+    )
 
     step_records = [dict(record) for record in transformer.teacache_step_records]
     summary = summarize_teacache_step_records(
@@ -1106,62 +1119,51 @@ def run_generation(pipe, threshold, print_step_logs, run_label, print_detailed_s
         threshold=threshold,
     )
     print_teacache_summary(summary, title=run_label, detailed=print_detailed_summary)
-    curve_plot_path = maybe_save_raw_l1_curve_comparison(summary, run_label, threshold)
-    diffusion_result = maybe_save_diffusion_signal_comparison(
-        transformer=transformer,
-        run_label=run_label,
-        threshold=threshold,
-        teacache_enabled=True,
-    )
-    diffusion_plot_path, diffusion_report_path, _ = diffusion_result
 
-    report_path = None
+    saved_report_path = None
     if REPORT_CONFIG["save_json_report"]:
         report_payload = build_run_report(
+            pipe=pipe,
+            run_id=run_id,
             run_label=run_label,
             threshold=threshold,
             summary=summary,
             step_records=step_records,
             num_conditions=transformer.teacache_num_conditions,
-            curve_plot_path=curve_plot_path,
-            diffusion_plot_path=diffusion_plot_path,
-            diffusion_report_path=diffusion_report_path,
+            image_path=image_path,
+            report_path=report_path,
+            diffusion_report_path=saved_diffusion_report_path,
         )
-        report_path = save_report_json(report_payload, prefix=f"{run_label}_{threshold_tag(threshold)}_")
+        write_json_atomic(report_path, report_payload)
+        saved_report_path = report_path
         print(f"[TeaCache][{run_label}] JSON 报告已保存: {report_path}")
 
-    image_path = None
-    if save_image:
-        image_path = save_output_image(image, prefix=f"{OUTPUT_CONFIG['image_prefix']}{run_label}_{threshold_tag(threshold)}_")
-        print(f"[TeaCache][{run_label}] 图像已保存: {image_path}")
-
     return {
-        "image": image,
-        "summary": summary,
-        "step_records": step_records,
-        "report_path": report_path,
         "image_path": image_path,
-        "curve_plot_path": curve_plot_path,
-        "diffusion_plot_path": diffusion_plot_path,
-        "diffusion_report_path": diffusion_report_path,
+        "summary": summary,
+        "report_path": saved_report_path,
+        "diffusion_report_path": saved_diffusion_report_path,
     }
 
 
 def run_threshold_sweep(pipe):
-    """按多组 threshold 逐个运行，输出横向对比结果。"""
+    """按多组 threshold 运行，并把产物平铺在独立 run 目录。"""
     thresholds = [float(threshold) for threshold in THRESHOLD_SWEEP_CONFIG["thresholds"]]
+    run_id, sweep_directory = create_run_directory(OUTPUT_CONFIG["sweeps_dir"])
     print("开始 threshold sweep:", ", ".join(f"{threshold:.3f}" for threshold in thresholds))
 
     sweep_results = []
     for threshold in thresholds:
-        run_label = f"sweep_{threshold_tag(threshold)}"
         result = run_generation(
             pipe=pipe,
+            run_id=run_id,
+            output_directory=sweep_directory,
             threshold=threshold,
             print_step_logs=THRESHOLD_SWEEP_CONFIG["print_step_logs"],
-            run_label=run_label,
+            run_label=f"sweep_{threshold_tag(threshold)}",
             print_detailed_summary=THRESHOLD_SWEEP_CONFIG["print_detailed_summary"],
             save_image=THRESHOLD_SWEEP_CONFIG["save_images"],
+            sweep=True,
         )
         summary = result["summary"]
         sweep_results.append(
@@ -1174,11 +1176,17 @@ def run_threshold_sweep(pipe):
                 "avg_raw_rel_l1": summary["raw_rel_l1_stats"]["avg"],
                 "avg_scaled_rel_l1": summary["scaled_rel_l1_stats"]["avg"],
                 "avg_decision_score": summary["decision_score_stats"]["avg"],
-                "report_path": str(result["report_path"]) if result["report_path"] is not None else None,
-                "image_path": str(result["image_path"]) if result["image_path"] is not None else None,
-                "curve_plot_path": str(result["curve_plot_path"]) if result["curve_plot_path"] is not None else None,
-                "diffusion_plot_path": str(result["diffusion_plot_path"]) if result["diffusion_plot_path"] is not None else None,
-                "diffusion_report_path": str(result["diffusion_report_path"]) if result["diffusion_report_path"] is not None else None,
+                "image_path": (
+                    artifact_path(result["image_path"]) if result["image_path"] is not None else None
+                ),
+                "teacache_report_path": (
+                    artifact_path(result["report_path"]) if result["report_path"] is not None else None
+                ),
+                "diffusion_signal_report_path": (
+                    artifact_path(result["diffusion_report_path"])
+                    if result["diffusion_report_path"] is not None
+                    else None
+                ),
             }
         )
 
@@ -1195,44 +1203,88 @@ def run_threshold_sweep(pipe):
 
     sweep_report_path = None
     if REPORT_CONFIG["save_sweep_summary_json"]:
+        sweep_report_path = sweep_directory / "threshold_sweep_summary.json"
+        image_paths = [
+            OUTPUT_CONFIG["dir"] / item["image_path"]
+            for item in sweep_results
+            if item["image_path"] is not None
+        ]
+        report_paths = [
+            OUTPUT_CONFIG["dir"] / path
+            for item in sweep_results
+            for path in (item["teacache_report_path"], item["diffusion_signal_report_path"])
+            if path is not None
+        ]
         sweep_payload = {
-            "thresholds": thresholds,
-            "coefficients": list(TEACACHE_CONFIG["coefficients"]),
-            "generation": {
-                "num_inference_steps": GENERATION_CONFIG["num_inference_steps"],
-                "guidance_scale": GENERATION_CONFIG["guidance_scale"],
-                "seed": GENERATION_CONFIG["seed"],
-                "width": GENERATION_CONFIG["width"],
-                "height": GENERATION_CONFIG["height"],
+            "run_id": run_id,
+            "path_base": "outputs",
+            "generation": build_generation_metadata(pipe),
+            "teacache": {
+                "enabled": True,
+                "thresholds": thresholds,
+                "coefficients": list(TEACACHE_CONFIG["coefficients"]),
             },
+            "artifacts": build_artifacts(
+                images=image_paths,
+                reports=[*report_paths, sweep_report_path],
+            ),
             "results": sweep_results,
         }
-        sweep_report_path = save_report_json(sweep_payload, prefix="threshold_sweep_")
+        write_json_atomic(sweep_report_path, sweep_payload)
         print(f"[TeaCache][sweep] 汇总 JSON 已保存: {sweep_report_path}")
 
     return sweep_results, sweep_report_path
 
 
-def run_plain_generation(pipe):
-    """在关闭 TeaCache 时执行普通生成，同时输出同款扩散过程对比图。"""
+def run_plain_generation(pipe, run_id, output_directory):
+    """在关闭 TeaCache 时执行普通生成并保存数值报告。"""
     print("TeaCache 未启用，开始普通生成...")
+    reset_signal_capture_runtime_state(pipe.transformer)
     output = pipe(**build_generation_kwargs())  # type: ignore
     image = output.images[0]  # type: ignore
-    image_path = save_output_image(image, prefix=OUTPUT_CONFIG["image_prefix"])
-    diffusion_result = maybe_save_diffusion_signal_comparison(
-        transformer=pipe.transformer,
+    image_path = save_numbered_output_image(image, teacache_enabled=False, threshold=0.0)
+    diffusion_report_path = output_directory / "diffusion_signal_report.json"
+    saved_diffusion_report_path, _ = maybe_save_diffusion_signal_report(
+        pipe=pipe,
+        run_id=run_id,
         run_label="plain",
-        threshold=None,
+        threshold=0.0,
         teacache_enabled=False,
+        image_path=image_path,
+        report_path=diffusion_report_path,
     )
-    diffusion_plot_path, diffusion_report_path, _ = diffusion_result
     print(f"普通生成完成，图像已保存为 {image_path}")
     return {
-        "image": image,
         "image_path": image_path,
-        "diffusion_plot_path": diffusion_plot_path,
-        "diffusion_report_path": diffusion_report_path,
+        "report_path": None,
+        "diffusion_report_path": saved_diffusion_report_path,
     }
+
+
+def save_invocation_summary(pipe, run_id, run_directory, run_label, result):
+    """保存一次 main/plain 调用的 artifact 索引。"""
+    summary_path = run_directory / "invocation_summary.json"
+    report_paths = [result["report_path"], result["diffusion_report_path"]]
+    payload = {
+        "run_id": run_id,
+        "path_base": "outputs",
+        "run_label": run_label,
+        "generation": build_generation_metadata(pipe),
+        "teacache": {
+            "enabled": run_label == "main",
+            "threshold": float(TEACACHE_CONFIG["rel_l1_thresh"]) if run_label == "main" else 0.0,
+        },
+        "artifacts": build_artifacts(
+            images=[result["image_path"]],
+            reports=[
+                *[path for path in report_paths if path is not None],
+                summary_path,
+            ],
+        ),
+    }
+    write_json_atomic(summary_path, payload)
+    print(f"本次调用索引已保存: {summary_path}")
+    return summary_path
 
 
 def main():
@@ -1276,9 +1328,12 @@ def main():
         f"sweep={THRESHOLD_SWEEP_CONFIG['enabled']}"
     )
 
+    run_id, run_directory = create_run_directory(OUTPUT_CONFIG["runs_dir"])
     if TEACACHE_CONFIG["enabled"]:
         main_result = run_generation(
             pipe=pipe,
+            run_id=run_id,
+            output_directory=run_directory,
             threshold=TEACACHE_CONFIG["rel_l1_thresh"],
             print_step_logs=TEACACHE_CONFIG["print_step_logs"],
             run_label="main",
@@ -1286,15 +1341,13 @@ def main():
             save_image=True,
         )
         print(f"图像生成完毕并已保存为 {main_result['image_path']}")
-        if main_result["diffusion_plot_path"] is not None:
-            print(f"扩散过程对比图已保存为 {main_result['diffusion_plot_path']}")
+        save_invocation_summary(pipe, run_id, run_directory, "main", main_result)
 
         if THRESHOLD_SWEEP_CONFIG["enabled"]:
             run_threshold_sweep(pipe)
     else:
-        plain_result = run_plain_generation(pipe)
-        if plain_result["diffusion_plot_path"] is not None:
-            print(f"普通生成的扩散过程对比图已保存为 {plain_result['diffusion_plot_path']}")
+        plain_result = run_plain_generation(pipe, run_id, run_directory)
+        save_invocation_summary(pipe, run_id, run_directory, "plain", plain_result)
 
 
 if __name__ == "__main__":

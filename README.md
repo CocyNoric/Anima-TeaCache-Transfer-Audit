@@ -38,7 +38,7 @@ Anima-Base-v1.0-Diffusers/
 
 Main correlation run:
 
-- prompts: first 100 lines from [`prompt.txt`](prompt.txt)
+- prompts: first 100 lines from [`prompts.txt`](prompts.txt)
 - inference steps: 30
 - guidance scale: 1
 - image size: 864 x 1536
@@ -67,7 +67,7 @@ Targets tested:
 
 The single-prompt signal plot below compares the final model output, block-stack residual, the TeaCache-style timestep-embedding modulated noisy input, and several other candidate inputs.
 
-![Per-timestep input signal comparison](output/timestep_l1_signal_reports/timestep_l1_signals_7.png)
+![Per-timestep input signal comparison](assets/timestep_l1_signals_7.png)
 
 Unlike the TeaCache paper's Open-Sora example, the green timestep-embedding modulated noisy input curve does not reliably follow the blue model-output curve on this Anima image model. The experiment also captures raw noisy latent, patch-embedded noisy token, timestep, `temb`, `embedded_timestep`, and text embedding; none of these inputs provides a consistently aligned trend with the final output. The block-stack residual behaves differently again, so it does not rescue the original one-dimensional proxy assumption.
 
@@ -122,38 +122,23 @@ A cache method may still be possible, but it should not be presented as a succes
 
 ### [`run.py`](run.py)
 
-Runs one baseline image generation and saves the image to `output/`.
+Runs one baseline image generation and saves it as `outputs/output_<seed>_<num>.png`, for example `outputs/output_12123_1.png`.
 
 ### [`capture_timestep_l1_signals.py`](capture_timestep_l1_signals.py)
 
-Runs one prompt and plots per-timestep relative-L1 curves for input, timestep, modulated input, final output, and block-stack residual signals.
+Runs one prompt and plots per-timestep relative-L1 curves for input, timestep, modulated input, final output, and block-stack residual signals. Each invocation writes the generated image, plot, and JSON report to `outputs/capture_timestep_l1_signals/<run_id>/`.
 
 ### [`analyze_teacache_proxy_correlation.py`](analyze_teacache_proxy_correlation.py)
 
-Runs the batch proxy audit over `prompt.txt`, computes Pearson/Spearman/polyfit metrics, and saves scatter plots plus a ranking chart.
-
-Output directory:
-
-```text
-output/teacache_proxy_correlation/
-```
-
-Important outputs:
-
-```text
-proxy_correlation_summary.json
-proxy_correlation_ranking.png
-scatter_model_output_residual_vs_time_embedding_modulated_noisy_input.png
-scatter_model_output_residual_vs_patch_noisy_token.png
-```
+Runs the batch proxy audit over `prompts.txt`, computes Pearson/Spearman/polyfit metrics, and saves the JSON summary, ranking chart, and scatter plots under a new `outputs/analyze_teacache_proxy_correlation/<run_id>/` directory.
 
 ### [`coefficient.py`](coefficient.py)
 
-Earlier coefficient-fitting script modeled after TeaCache-style polynomial fitting. It is useful for comparison, but the later correlation audit shows why the fitted coefficients should not be interpreted as evidence of a reliable TeaCache proxy on this model.
+Earlier coefficient-fitting script modeled after TeaCache-style polynomial fitting. Each invocation writes `fit_report.json` and its residual plot to `outputs/coefficient/<run_id>/`. It is useful for comparison, but the later correlation audit shows why the fitted coefficients should not be interpreted as evidence of a reliable TeaCache proxy on this model.
 
 ### [`run_with_teacache.py`](run_with_teacache.py)
 
-Experimental TeaCache-style monkey patch for `CosmosTransformer3DModel.forward`. Keep it as an experiment, not as a validated acceleration path.
+Experimental TeaCache-style monkey patch for `CosmosTransformer3DModel.forward`. Main/plain images use `outputs/teacache_<on|off>_<seed>_<threshold>_<num>.png`; an off run always uses `0p000`. Normal-run reports are written directly to `outputs/run_with_teacache/runs/<run_id>/`, while sweep TeaCache and diffusion-signal reports are written to `outputs/run_with_teacache/sweeps/<run_id>/report/`. Sweep images and `threshold_sweep_summary.json` remain directly under the sweep run-ID directory. The script saves numeric JSON data but no longer generates Matplotlib plots. Keep it as an experiment, not as a validated acceleration path.
 
 ## Run examples
 
@@ -171,6 +156,8 @@ Experimental TeaCache-style monkey patch for `CosmosTransformer3DModel.forward`.
 
 ## Repository notes
 
-- `output/` contains experiment artifacts and may be kept for reporting.
+- New JSON reports record model and scheduler details, CFG, prompts, negative prompt, seeds, inference steps, dimensions, and relative artifact paths.
+- Historical generated artifacts are preserved under `outputs/legacy/`; new runs use the naming and run-ID layouts documented above.
+- `outputs/` is local generated data and is ignored by Git; the representative README image remains tracked under `assets/`.
 - `Anima-Base-v1.0-Diffusers/` should remain local-only because it contains model weights.
 - The project is an empirical negative-result report, not a production acceleration library.

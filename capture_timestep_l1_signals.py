@@ -1,4 +1,6 @@
 import json
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 import matplotlib
@@ -15,8 +17,8 @@ import matplotlib.pyplot as plt
 # ====================================================================
 PROJECT_ROOT = Path(__file__).resolve().parent
 MODEL_PATH = PROJECT_ROOT / "Anima-Base-v1.0-Diffusers"
-OUTPUT_DIR = PROJECT_ROOT / "output"
-REPORT_DIR = OUTPUT_DIR / "timestep_l1_signal_reports"
+OUTPUT_DIR = PROJECT_ROOT / "outputs"
+RUNS_DIR = OUTPUT_DIR / "capture_timestep_l1_signals"
 
 MODEL_CONFIG = {
     "device": "cuda",
@@ -25,16 +27,11 @@ MODEL_CONFIG = {
 
 GENERATION_CONFIG = {
     "prompt": (
-        r"newest, best quality, masterpiece, highres, absurdres, score_7,"
-        r"1girl,solo,black short hair with two side up,pink-to-purple gradient eyes,blush,wearing a soft cream-colored apron over a sage green dress,a woven sun hat with a ribbon,holding a watering can,standing among shelves of blooming flowers,gentle peaceful smile,looking slightly down at a potted rose,foreground large out-of-focus hydrangea blooms and fallen petals heavily blurred with soft floral bokeh,middle ground the girl sharply detailed,her apron,flowers,and serene expression crisp,background a sunlit greenhouse with vines hanging from the ceiling dissolved into warm green haze,translucent layered garden vellum,overlapping faded flower and watering can sketches,soft morning sunlight,sage green,cream white,and soft lavender palette,translucent vellum paper collage style. A gentle flower shop girl tends to her blooming treasures,her two-side-up black hair peeking from under her sun hat. The blurred hydrangeas in front create a lush depth,while her sharp figure radiates quiet kindness,and the greenhouse fades into a sunlit dream. Layered vellum and floral sketches craft a serene,wholesome,and enchantingly peaceful atmosphere"
+        r"masterpiece, best quality, score_7, safe,very aesthetic, masterpiece, best quality, ultra-detailed,pale_skin,fair_skin, high contrast,huge filesize,hatsune miku,hiramado miku,kowareta sekai to utaenai miku,project sekai,vocaloid,1girl,absurdly long hair,baby's-breath,backlighting,bare shoulders,basil leaf,blue eyes,blue hair,blue theme,blurry,blurry background,bokeh,bouquet,closed mouth,daisy \(flower\),depth of field,detached sleeves,dot nose,double horizontal stripe,elbow gloves,eyelashes,falling petals,floating,floating hair,floating object,floating window,flower,gloves,gold trim,hair between eyes,hair ornament,hair ribbon,half-closed eyes,happy,head tilt,high collar,holding,holding bouquet,leaf,light particles,lily \(flower\),limited palette,long hair,neck ribbon,official alternate costume,official alternate hairstyle,olive,pale color,pastel colors,petals,ribbon,sidelocks,smile,solo,straight-on,straight hair,striped ribbon,twintails,upper body,very long hair,white flower,white gloves,white petals,white ribbon,white theme,wide sleeves,window,x hair ornament,yellow ribbon,yellow theme,dark,, (masterpiece, best quality, amazing quality, very aesthetic, extremely detailed, very detailed, absurdres, newest, highres, score_9, score_8,score_7,year2025),(anime screenshot:2),official art,Blurry up close,dynamic pose,dynamic angle, masterpiece, best, newest, absurdres, highres, highly detailed, quality, @Nyte Tyde, Motion Trail, Ghosting Effect, No lineart"
     ),
-    "negative_prompt": (
-        r"worst quality, low quality, score_1, score_2, score_3, "
-        r"blurry, jpeg artifacts, sepia, bad anatomy, bad proportions, multiple fingers, "
-        r"extra leg, third leg"
-    ),
+    "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, chromatic aberration",
     "num_inference_steps": 30,
-    "guidance_scale": 1,
+    "guidance_scale": 4.0,
     "seed": 42,
     "width": 864,
     "height": 1536,
@@ -80,20 +77,68 @@ PLOT_COLORS = {
 }
 
 
-def ensure_output_dirs():
-    """确保图像输出目录与报告输出目录存在。"""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+def create_run_directory():
+    """创建不会覆盖旧结果的 UTC run 目录。"""
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    run_dir = RUNS_DIR / run_id
+    suffix = 1
+    while run_dir.exists():
+        run_dir = RUNS_DIR / f"{run_id}-{suffix:02d}"
+        suffix += 1
+    run_dir.mkdir()
+    return run_dir.name, run_dir
 
 
-def next_available_path(directory, prefix, suffix):
-    """生成一个不会覆盖已有文件的递增编号路径。"""
-    index = 1
-    while True:
-        path = directory / f"{prefix}{index}{suffix}"
-        if not path.exists():
-            return path
-        index += 1
+def json_compatible(value):
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, dict):
+        return {str(key): json_compatible(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_compatible(item) for item in value]
+    if hasattr(value, "to_dict"):
+        return json_compatible(value.to_dict())
+    return str(value)
+
+
+def write_json_atomic(path, payload):
+    temporary_path = path.with_name(f".{path.name}.tmp")
+    temporary_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(temporary_path, path)
+
+
+def artifact_path(path):
+    return path.relative_to(OUTPUT_DIR).as_posix()
+
+
+def build_generation_metadata(pipe):
+    scheduler = getattr(pipe, "scheduler", None)
+    if scheduler is None:
+        components = getattr(pipe, "components", {})
+        scheduler = components.get("scheduler") if hasattr(components, "get") else None
+    scheduler_config = getattr(scheduler, "config", {}) if scheduler is not None else {}
+    return {
+        "model": {
+            "path": MODEL_PATH.relative_to(PROJECT_ROOT).as_posix(),
+            "pipeline_class": type(pipe).__name__,
+            "transformer_class": type(pipe.transformer).__name__,
+            "device": MODEL_CONFIG["device"],
+            "torch_dtype": str(MODEL_CONFIG["torch_dtype"]),
+        },
+        "scheduler": {
+            "class_name": type(scheduler).__name__ if scheduler is not None else None,
+            "config": json_compatible(dict(scheduler_config)),
+        },
+        "num_inference_steps": GENERATION_CONFIG["num_inference_steps"],
+        "guidance_scale": GENERATION_CONFIG["guidance_scale"],
+        "width": GENERATION_CONFIG["width"],
+        "height": GENERATION_CONFIG["height"],
+        "negative_prompt": GENERATION_CONFIG["negative_prompt"],
+        "prompts": [GENERATION_CONFIG["prompt"]],
+        "seeds": [GENERATION_CONFIG["seed"]],
+        "seed_policy": "configured seed",
+    }
 
 
 def tensor_snapshot(value):
@@ -275,9 +320,8 @@ def build_plot_payload(per_step):
     return payload
 
 
-def save_signal_plot(plot_payload):
+def save_signal_plot(plot_payload, plot_path):
     """保存逐 timestep 信号对比图。"""
-    plot_path = next_available_path(REPORT_DIR, "timestep_l1_signals_", ".png")
     diffusion_percent = plot_payload["diffusion_percent"]
 
     plt.clf()
@@ -304,23 +348,23 @@ def save_signal_plot(plot_payload):
     return plot_path
 
 
-def save_report(records, per_step, plot_payload, image_path, plot_path):
+def save_report(pipe, run_id, records, per_step, plot_payload, image_path, plot_path, report_path):
     """保存采集结果的结构化 JSON 报告。"""
-    report_path = next_available_path(REPORT_DIR, "timestep_l1_signals_", ".json")
     payload = {
-        "generation_config": {
-            key: str(value) if key in {"prompt", "negative_prompt"} else value
-            for key, value in GENERATION_CONFIG.items()
+        "run_id": run_id,
+        "path_base": "outputs",
+        "generation": build_generation_metadata(pipe),
+        "artifacts": {
+            "images": [artifact_path(image_path)],
+            "plots": [artifact_path(plot_path)],
+            "reports": [artifact_path(report_path)],
         },
-        "image_path": str(image_path),
-        "plot_path": str(plot_path),
         "signal_keys": SIGNAL_KEYS,
         "records": records,
         "per_step": per_step,
         "plot_payload": plot_payload,
     }
-    with report_path.open("w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
+    write_json_atomic(report_path, payload)
     return report_path
 
 
@@ -328,7 +372,7 @@ def main():
     if not torch.cuda.is_available():
         raise RuntimeError("当前脚本需要可用的 CUDA 设备。")
 
-    ensure_output_dirs()
+    run_id, run_dir = create_run_directory()
 
     print("正在初始化 ModularPipeline...")
     pipe = ModularPipeline.from_pretrained(str(MODEL_PATH))
@@ -366,7 +410,7 @@ def main():
 
     collector.remove()
 
-    image_path = next_available_path(OUTPUT_DIR, "output_timestep_l1_signals_", ".png")
+    image_path = run_dir / "image.png"
     output.images[0].save(image_path)
 
     expected_calls = GENERATION_CONFIG["num_inference_steps"] * num_conditions
@@ -375,8 +419,17 @@ def main():
 
     per_step = summarize_records(collector.records, GENERATION_CONFIG["num_inference_steps"])
     plot_payload = build_plot_payload(per_step)
-    plot_path = save_signal_plot(plot_payload)
-    report_path = save_report(collector.records, per_step, plot_payload, image_path, plot_path)
+    plot_path = save_signal_plot(plot_payload, run_dir / "timestep_l1_signals.png")
+    report_path = save_report(
+        pipe,
+        run_id,
+        collector.records,
+        per_step,
+        plot_payload,
+        image_path,
+        plot_path,
+        run_dir / "timestep_l1_signals.json",
+    )
 
     print(f"图像已保存: {image_path}")
     print(f"L1 relative 曲线已保存: {plot_path}")

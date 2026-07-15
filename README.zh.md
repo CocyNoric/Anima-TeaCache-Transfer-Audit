@@ -38,7 +38,7 @@ Anima-Base-v1.0-Diffusers/
 
 主要相关性实验配置：
 
-- prompts：读取 [`prompt.txt`](prompt.txt) 前 100 行
+- prompts：读取 [`prompts.txt`](prompts.txt) 前 100 行
 - inference steps：30
 - guidance scale：1
 - 图像尺寸：864 x 1536
@@ -67,7 +67,7 @@ Anima-Base-v1.0-Diffusers/
 
 下图比较了最终 model output、transformer block-stack residual、TeaCache 风格的 timestep-embedding modulated noisy input，以及其他候选输入信号。
 
-![逐 timestep 输入信号对比](output/timestep_l1_signal_reports/timestep_l1_signals_7.png)
+![逐 timestep 输入信号对比](assets/timestep_l1_signals_7.png)
 
 与 TeaCache 论文中 Open-Sora 示例不同，在这个 Anima 图片模型上，绿色的 timestep-embedding modulated noisy input 曲线不能稳定跟随蓝色的 model output 曲线。实验同时捕捉了原始 noisy latent、patch-embedded noisy token、timestep、`temb`、`embedded_timestep` 和 text embedding；这些输入信号也没有一个能稳定反映最终 output 的变化趋势。block-stack residual 的趋势也与最终 output 存在差异，因此也无法挽救原始一维 proxy 假设。
 
@@ -122,38 +122,23 @@ TeaCache 需要的不只是事后可以被曲线拟合的数据。它的 cache �
 
 ### [`run.py`](run.py)
 
-执行一次基础图像生成，并将图片保存到 `output/`。
+执行一次基础图像生成，并按 `outputs/output_<seed>_<num>.png` 保存，例如 `outputs/output_12123_1.png`。
 
 ### [`capture_timestep_l1_signals.py`](capture_timestep_l1_signals.py)
 
-对单个 prompt 采集逐 timestep relative-L1 曲线，包括 input、timestep、modulated input、最终 output 和 block-stack residual。
+对单个 prompt 采集逐 timestep relative-L1 曲线，包括 input、timestep、modulated input、最终 output 和 block-stack residual。每次运行将生成图片、曲线图和 JSON 报告写入 `outputs/capture_timestep_l1_signals/<run_id>/`。
 
 ### [`analyze_teacache_proxy_correlation.py`](analyze_teacache_proxy_correlation.py)
 
-读取 `prompt.txt` 批量分析 proxy 与 target 的相关性，计算 Pearson、Spearman、多项式拟合 R²，并保存散点图和排名图。
-
-输出目录：
-
-```text
-output/teacache_proxy_correlation/
-```
-
-重要输出：
-
-```text
-proxy_correlation_summary.json
-proxy_correlation_ranking.png
-scatter_model_output_residual_vs_time_embedding_modulated_noisy_input.png
-scatter_model_output_residual_vs_patch_noisy_token.png
-```
+读取 `prompts.txt` 批量分析 proxy 与 target 的相关性，计算 Pearson、Spearman、多项式拟合 R²，并将 JSON 汇总、排名图和散点图保存到新建的 `outputs/analyze_teacache_proxy_correlation/<run_id>/` 目录。
 
 ### [`coefficient.py`](coefficient.py)
 
-早期 TeaCache 风格多项式系数拟合脚本，可作为对照。但后续相关性审计结果表明，这些系数不应被解读为该模型上存在可靠 TeaCache proxy 的证据。
+早期 TeaCache 风格多项式系数拟合脚本。每次运行将 `fit_report.json` 和 residual 图写入 `outputs/coefficient/<run_id>/`。它可作为对照，但后续相关性审计结果表明，这些系数不应被解读为该模型上存在可靠 TeaCache proxy 的证据。
 
 ### [`run_with_teacache.py`](run_with_teacache.py)
 
-实验性的 `CosmosTransformer3DModel.forward` monkey patch。保留为实验脚本，而不是已经验证的加速方案。
+实验性的 `CosmosTransformer3DModel.forward` monkey patch。main/plain 图片使用 `outputs/teacache_<on|off>_<seed>_<threshold>_<num>.png`；关闭 TeaCache 时 threshold 固定为 `0p000`。普通运行的报告直接写入 `outputs/run_with_teacache/runs/<run_id>/`，sweep 的 TeaCache 与 diffusion-signal 报告写入 `outputs/run_with_teacache/sweeps/<run_id>/report/`；sweep 图片与 `threshold_sweep_summary.json` 继续直接放在 sweep run-ID 目录。该脚本保留数值 JSON 数据，但不再生成 Matplotlib 图。它应保留为实验脚本，而不是已经验证的加速方案。
 
 ## 运行示例
 
@@ -171,6 +156,8 @@ scatter_model_output_residual_vs_patch_noisy_token.png
 
 ## 仓库说明
 
-- `output/` 中包含实验图表和报告，可以保留用于结果展示。
+- 新 JSON 报告会记录模型与 scheduler、CFG、正负提示词、seed、推理步数、尺寸以及相对 artifact 路径。
+- 历史生成物保留在 `outputs/legacy/`；新运行使用上文说明的命名与 run-ID 目录。
+- `outputs/` 是被 Git 忽略的本地生成数据；README 的代表图继续跟踪在 `assets/` 下。
 - `Anima-Base-v1.0-Diffusers/` 包含模型权重，应保持本地-only。
 - 本项目是一个经验性负结果报告，不是生产可用的推理加速库。

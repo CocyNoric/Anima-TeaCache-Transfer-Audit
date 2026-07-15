@@ -1,5 +1,7 @@
 import json
 import math
+import os
+from datetime import datetime, timezone
 from pathlib import Path
 
 import matplotlib
@@ -18,13 +20,14 @@ import matplotlib.pyplot as plt
 # ====================================================================
 PROJECT_ROOT = Path(__file__).resolve().parent
 MODEL_PATH = PROJECT_ROOT / "Anima-Base-v1.0-Diffusers"
-PROMPT_PATH = PROJECT_ROOT / "prompt.txt"
-OUTPUT_DIR = PROJECT_ROOT / "output" / "teacache_proxy_correlation"
+PROMPT_PATH = PROJECT_ROOT / "prompts.txt"
+OUTPUT_ROOT = PROJECT_ROOT / "outputs"
+RUNS_DIR = OUTPUT_ROOT / "analyze_teacache_proxy_correlation"
 
 CONFIG = {
     "prompt_count": 100,
     "num_inference_steps": 30,
-    "guidance_scale": 1,
+    "guidance_scale": 4.0,
     "width": 864,
     "height": 1536,
     "seed_base": 10000,
@@ -34,10 +37,7 @@ CONFIG = {
     "device": "cuda",
 }
 
-NEGATIVE_PROMPT = (
-    r"worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, "
-    r"sepia, bad anatomy, bad proportions, multiple fingers, extra leg, third leg"
-)
+NEGATIVE_PROMPT = "worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, chromatic aberration"
 
 # 作为 proxy 的候选信号。
 PROXY_KEYS = [
@@ -79,9 +79,70 @@ TARGET_COLORS = {
 }
 
 
-def ensure_output_dir():
-    """确保相关性分析结果的输出目录存在。"""
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+def create_run_directory():
+    """创建不会覆盖旧结果的 UTC run 目录。"""
+    RUNS_DIR.mkdir(parents=True, exist_ok=True)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    run_dir = RUNS_DIR / run_id
+    suffix = 1
+    while run_dir.exists():
+        run_dir = RUNS_DIR / f"{run_id}-{suffix:02d}"
+        suffix += 1
+    run_dir.mkdir()
+    (run_dir / "scatter").mkdir()
+    return run_dir.name, run_dir
+
+
+def json_compatible(value):
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, dict):
+        return {str(key): json_compatible(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_compatible(item) for item in value]
+    if hasattr(value, "to_dict"):
+        return json_compatible(value.to_dict())
+    return str(value)
+
+
+def write_json_atomic(path, payload):
+    temporary_path = path.with_name(f".{path.name}.tmp")
+    temporary_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(temporary_path, path)
+
+
+def artifact_path(path):
+    return path.relative_to(OUTPUT_ROOT).as_posix()
+
+
+def build_generation_metadata(pipe, prompts):
+    scheduler = getattr(pipe, "scheduler", None)
+    if scheduler is None:
+        components = getattr(pipe, "components", {})
+        scheduler = components.get("scheduler") if hasattr(components, "get") else None
+    scheduler_config = getattr(scheduler, "config", {}) if scheduler is not None else {}
+    seeds = [CONFIG["seed_base"] + index for index in range(len(prompts))]
+    return {
+        "model": {
+            "path": MODEL_PATH.relative_to(PROJECT_ROOT).as_posix(),
+            "pipeline_class": type(pipe).__name__,
+            "transformer_class": type(pipe.transformer).__name__,
+            "device": CONFIG["device"],
+            "torch_dtype": str(CONFIG["torch_dtype"]),
+        },
+        "scheduler": {
+            "class_name": type(scheduler).__name__ if scheduler is not None else None,
+            "config": json_compatible(dict(scheduler_config)),
+        },
+        "num_inference_steps": CONFIG["num_inference_steps"],
+        "guidance_scale": CONFIG["guidance_scale"],
+        "width": CONFIG["width"],
+        "height": CONFIG["height"],
+        "negative_prompt": NEGATIVE_PROMPT,
+        "prompts": prompts,
+        "seeds": seeds,
+        "seed_policy": f"{CONFIG['seed_base']} + prompt_index",
+    }
 
 
 def read_prompts():
@@ -383,10 +444,29 @@ def best_proxy_rows(results):
 # [报告与绘图] 输出 JSON 汇总、散点拟合图与排名柱状图
 # 这里只整理注释，不改图表标题、标签或文件命名。
 # ====================================================================
-def save_summary_report(prompts, all_diffs, results, per_prompt_lengths, num_conditions):
+def save_summary_report(
+    pipe,
+    run_id,
+    run_dir,
+    prompts,
+    all_diffs,
+    results,
+    per_prompt_lengths,
+    num_conditions,
+    ranking_path,
+    pair_plot_paths,
+):
     """保存完整的相关性分析摘要报告。"""
-    report_path = OUTPUT_DIR / "proxy_correlation_summary.json"
+    report_path = run_dir / "proxy_correlation_summary.json"
     payload = {
+        "run_id": run_id,
+        "path_base": "outputs",
+        "generation": build_generation_metadata(pipe, prompts),
+        "artifacts": {
+            "images": [],
+            "plots": [artifact_path(ranking_path)] + [artifact_path(path) for path in pair_plot_paths],
+            "reports": [artifact_path(report_path)],
+        },
         "config": {
             key: str(value) if key == "torch_dtype" else value for key, value in CONFIG.items()
         },
@@ -400,7 +480,7 @@ def save_summary_report(prompts, all_diffs, results, per_prompt_lengths, num_con
         "results": results,
         "best_by_log_poly_r2": best_proxy_rows(results),
     }
-    report_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json_atomic(report_path, payload)
     return report_path
 
 
@@ -446,7 +526,7 @@ def fit_line_for_plot(x, coefficients, eps):
     return x_line_log, y_line_log
 
 
-def save_pair_plot(proxy_key, target_key, all_diffs, metrics):
+def save_pair_plot(proxy_key, target_key, all_diffs, metrics, scatter_dir):
     x = np.asarray(all_diffs[proxy_key], dtype=np.float64)
     y = np.asarray(all_diffs[target_key], dtype=np.float64)
     eps = CONFIG["log_eps"]
@@ -460,7 +540,7 @@ def save_pair_plot(proxy_key, target_key, all_diffs, metrics):
     log_y = np.log(np.maximum(y, eps))
     x_line_log, y_line_log = fit_line_for_plot(x, metrics["log_poly_coefficients"], eps)
 
-    plot_path = OUTPUT_DIR / f"scatter_{target_key}_vs_{proxy_key}.png"
+    plot_path = scatter_dir / f"{target_key}_vs_{proxy_key}.png"
     plt.clf()
     plt.figure(figsize=(7.5, 7.0))
     plt.scatter(log_x, log_y, s=9, alpha=0.24, color="#2ca02c", label="samples")
@@ -481,19 +561,25 @@ def save_pair_plot(proxy_key, target_key, all_diffs, metrics):
     return plot_path
 
 
-def save_all_pair_plots(all_diffs, results):
+def save_all_pair_plots(all_diffs, results, scatter_dir):
     plot_paths = []
     for target_key in TARGET_KEYS:
         for proxy_key in PROXY_KEYS:
-            path = save_pair_plot(proxy_key, target_key, all_diffs, results[target_key][proxy_key])
+            path = save_pair_plot(
+                proxy_key,
+                target_key,
+                all_diffs,
+                results[target_key][proxy_key],
+                scatter_dir,
+            )
             if path is not None:
-                plot_paths.append(str(path))
+                plot_paths.append(path)
     return plot_paths
 
 
-def save_ranking_bar_chart(results):
+def save_ranking_bar_chart(results, run_dir):
     rows = best_proxy_rows(results)
-    plot_path = OUTPUT_DIR / "proxy_correlation_ranking.png"
+    plot_path = run_dir / "proxy_correlation_ranking.png"
     labels = [f"{DISPLAY_NAMES[row['proxy']]}\n→ {DISPLAY_NAMES[row['target']]}" for row in rows]
     values = [row["log_poly_r2"] if row["log_poly_r2"] is not None else 0.0 for row in rows]
     colors = [TARGET_COLORS[row["target"]] for row in rows]
@@ -517,9 +603,9 @@ def main():
     if not torch.cuda.is_available():
         raise RuntimeError("当前脚本需要可用的 CUDA 设备。")
 
-    ensure_output_dir()
+    run_id, run_dir = create_run_directory()
     prompts = read_prompts()
-    print(f"成功从 prompt.txt 加载 {len(prompts)} 条 prompt。")
+    print(f"成功从 prompts.txt 加载 {len(prompts)} 条 prompt。")
 
     print("正在初始化 ModularPipeline...")
     pipe = ModularPipeline.from_pretrained(str(MODEL_PATH))
@@ -539,14 +625,25 @@ def main():
     results = analyze_all_pairs(all_diffs)
     print_summary(results)
 
-    report_path = save_summary_report(prompts, all_diffs, results, per_prompt_lengths, num_conditions)
-    ranking_path = save_ranking_bar_chart(results)
-    pair_plot_paths = save_all_pair_plots(all_diffs, results)
+    ranking_path = save_ranking_bar_chart(results, run_dir)
+    pair_plot_paths = save_all_pair_plots(all_diffs, results, run_dir / "scatter")
+    report_path = save_summary_report(
+        pipe,
+        run_id,
+        run_dir,
+        prompts,
+        all_diffs,
+        results,
+        per_prompt_lengths,
+        num_conditions,
+        ranking_path,
+        pair_plot_paths,
+    )
 
     print(f"相关性 JSON 已保存: {report_path}")
     print(f"proxy 排名图已保存: {ranking_path}")
     print(f"散点拟合图数量: {len(pair_plot_paths)}")
-    print(f"散点拟合图目录: {OUTPUT_DIR}")
+    print(f"散点拟合图目录: {run_dir / 'scatter'}")
 
 
 if __name__ == "__main__":

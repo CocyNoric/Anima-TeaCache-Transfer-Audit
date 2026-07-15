@@ -1,4 +1,6 @@
 import json
+import os
+from datetime import datetime, timezone
 import torch
 import numpy as np
 from diffusers import ModularPipeline
@@ -7,31 +9,116 @@ from tqdm import tqdm
 import matplotlib.pyplot as plt
 import sys
 
-# 脚本目录、本地模型与输出路径配置
+# 集中配置模型、提示词、采样、拟合与输出路径。
 script_dir = Path(__file__).resolve().parent
-local_model_path = script_dir / "Anima-Base-v1.0-Diffusers"
-fit_curve_report_path = script_dir / "output" / "teacache_reports" / "fit_raw_l1_curve.json"
-residual_plot_path = script_dir / "output" / "coefficient" / "residual_polynomial_fitting_log.png"
+CONFIG = {
+    "model_path": script_dir / "Anima-Base-v1.0-Diffusers",
+    "prompt_path": script_dir / "prompts.txt",
+    "output_root": script_dir / "outputs",
+    "runs_dir": script_dir / "outputs" / "coefficient",
+    "device": "cuda",
+    "torch_dtype": torch.bfloat16,
+    "prompt_count": 100,
+    "num_inference_steps": 30,
+    "guidance_scale_with_cfg": 4.0,
+    "guidance_scale_without_cfg": 1.0,
+    "use_cfg_coeff": True,
+    "seed_base": 10000,
+    "width": 864,
+    "height": 1536,
+    "polynomial_degree": 4,
+    "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, chromatic aberration",
+    "fit_report_name": "fit_report.json",
+    "plot_name": "residual_polynomial_fitting_log.png",
+}
+
+
+local_model_path = CONFIG["model_path"]
+output_root = CONFIG["output_root"]
+runs_dir = CONFIG["runs_dir"]
+
+
+def create_run_directory():
+    runs_dir.mkdir(parents=True, exist_ok=True)
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    run_dir = runs_dir / run_id
+    suffix = 1
+    while run_dir.exists():
+        run_dir = runs_dir / f"{run_id}-{suffix:02d}"
+        suffix += 1
+    run_dir.mkdir()
+    return run_dir.name, run_dir
+
+
+def json_compatible(value):
+    if value is None or isinstance(value, (bool, int, float, str)):
+        return value
+    if isinstance(value, dict):
+        return {str(key): json_compatible(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_compatible(item) for item in value]
+    if hasattr(value, "to_dict"):
+        return json_compatible(value.to_dict())
+    return str(value)
+
+
+def write_json_atomic(path, payload):
+    temporary_path = path.with_name(f".{path.name}.tmp")
+    temporary_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.replace(temporary_path, path)
+
+
+def build_generation_metadata(pipe, prompts):
+    scheduler = getattr(pipe, "scheduler", None)
+    if scheduler is None:
+        components = getattr(pipe, "components", {})
+        scheduler = components.get("scheduler") if hasattr(components, "get") else None
+    scheduler_config = getattr(scheduler, "config", {}) if scheduler is not None else {}
+    return {
+        "model": {
+            "path": local_model_path.relative_to(script_dir).as_posix(),
+            "pipeline_class": type(pipe).__name__,
+            "transformer_class": type(pipe.transformer).__name__,
+            "device": CONFIG["device"],
+            "torch_dtype": str(CONFIG["torch_dtype"]),
+        },
+        "scheduler": {
+            "class_name": type(scheduler).__name__ if scheduler is not None else None,
+            "config": json_compatible(dict(scheduler_config)),
+        },
+        "num_inference_steps": CONFIG["num_inference_steps"],
+        "guidance_scale": float(pipe.guider.guidance_scale),
+        "width": CONFIG["width"],
+        "height": CONFIG["height"],
+        "negative_prompt": CONFIG["negative_prompt"],
+        "prompts": prompts,
+        "seeds": [CONFIG["seed_base"] + index for index in range(len(prompts))],
+        "seed_policy": f"{CONFIG['seed_base']} + prompt_index",
+    }
+
 
 print("正在初始化 ModularPipeline...")
-pipe = ModularPipeline.from_pretrained(local_model_path)
-pipe.load_components(torch_dtype=torch.bfloat16, local_files_only=True)
-pipe = pipe.to("cuda")
+pipe = ModularPipeline.from_pretrained(CONFIG["model_path"])
+pipe.load_components(torch_dtype=CONFIG["torch_dtype"], local_files_only=True)
+pipe = pipe.to(CONFIG["device"])
 print("模型已成功加载至 GPU")
 
 # ====================================================================
 # [模块 1] 读取本地提示词样本
 # 这里只取前 100 条非空提示词，作为拟合所用的采样集合。
 # ====================================================================
-prompt_file_path = Path("./prompt.txt")
+prompt_file_path = CONFIG["prompt_path"]
 if not prompt_file_path.exists():
     raise FileNotFoundError(f"找不到提示词文件: {prompt_file_path.resolve()}")
 
 with open(prompt_file_path, "r", encoding="utf-8") as f:
     prompt_list = [line.strip() for line in f if line.strip()]
 
-prompt_list = prompt_list[:100]
-print(f"成功从 prompt.txt 中加载了 {len(prompt_list)} 条提示词。")
+prompt_list = prompt_list[:CONFIG["prompt_count"]]
+run_id, run_dir = create_run_directory()
+fit_curve_report_path = run_dir / CONFIG["fit_report_name"]
+residual_plot_path = run_dir / CONFIG["plot_name"]
+print(f"成功从 prompts.txt 中加载了 {len(prompt_list)} 条提示词。")
 
 # ====================================================================
 # [模块 2] 定位需要观测的层
@@ -102,18 +189,14 @@ handle_body_out = last_block.register_forward_hook(body_out_hook)
 # - input_diff：相邻 timestep 的调制后输入相对 L1 差异
 # - output_diff：相邻 timestep 的主干残差输出相对 L1 差异
 # ====================================================================
-neg_prompt = (
-    r"worst quality, low quality, score_1, score_2, score_3, blurry, jpeg artifacts, "
-    r"sepia, bad anatomy, bad proportions, multiple fingers, extra leg, third leg"
-)
-num_inference_steps = 30
+neg_prompt = CONFIG["negative_prompt"]
+num_inference_steps = CONFIG["num_inference_steps"]
 
 # 是否使用带 CFG 的系数采样模式
-USE_CFG_COEFF = True
-if USE_CFG_COEFF:
-    pipe.guider.guidance_scale = 4.5
+if CONFIG["use_cfg_coeff"]:
+    pipe.guider.guidance_scale = CONFIG["guidance_scale_with_cfg"]
 else:
-    pipe.guider.guidance_scale = 1.0
+    pipe.guider.guidance_scale = CONFIG["guidance_scale_without_cfg"]
 
 all_input_diffs = []
 all_output_diffs = []
@@ -126,15 +209,15 @@ for i, current_prompt in enumerate(tqdm(prompt_list, desc="采集进度")):
     hook_state.res_outputs.clear()
     hook_state.body_input = None
 
-    seed = 10000 + i
+    seed = CONFIG["seed_base"] + i
 
     _ = pipe(
         prompt=current_prompt,
         negative_prompt=neg_prompt,
         num_inference_steps=num_inference_steps,
-        generator=torch.Generator("cuda").manual_seed(seed),
-        width=864,
-        height=1536,
+        generator=torch.Generator(CONFIG["device"]).manual_seed(seed),
+        width=CONFIG["width"],
+        height=CONFIG["height"],
     ) # type: ignore
 
     traj_in = hook_state.mod_inputs
@@ -161,13 +244,13 @@ for i, current_prompt in enumerate(tqdm(prompt_list, desc="采集进度")):
             ).item()
             curr_in_diff.append(in_diff)
 
-        prev_out = traj_out[t - 1]
-        curr_out = traj_out[t]
-        out_diff = (
-            torch.abs(prev_out - curr_out).mean()
-            / (torch.abs(prev_out).mean() + 1e-8)
-        ).item()
-        curr_out_diff.append(out_diff)
+            prev_out = traj_out[t - 1]
+            curr_out = traj_out[t]
+            out_diff = (
+                torch.abs(prev_out - curr_out).mean()
+                / (torch.abs(prev_out).mean() + 1e-8)
+            ).item()
+            curr_out_diff.append(out_diff)
 
         sample_input_diff_trajs.append(curr_in_diff)
         sample_output_diff_trajs.append(curr_out_diff)
@@ -241,7 +324,7 @@ if len(all_input_diffs) > 0:
     y = np.concatenate(all_output_diffs)
 
     # 构建四次多项式：X=input_diff，Y=output_diff
-    degree = 4
+    degree = CONFIG["polynomial_degree"]
     mean_coefficients = np.polyfit(x_avg, y_avg, degree)
     coefficients = np.polyfit(x, y, degree)
 
@@ -253,6 +336,14 @@ if len(all_input_diffs) > 0:
 
     fit_steps = list(range(2, num_inference_steps + 1))
     fit_curve_payload = {
+        "run_id": run_id,
+        "path_base": "outputs",
+        "generation": build_generation_metadata(pipe, prompt_list),
+        "artifacts": {
+            "images": [],
+            "plots": [residual_plot_path.relative_to(output_root).as_posix()],
+            "reports": [fit_curve_report_path.relative_to(output_root).as_posix()],
+        },
         "num_inference_steps": int(num_inference_steps),
         "guidance_scale": float(pipe.guider.guidance_scale),
         "sample_count": int(len(all_input_diffs)),
@@ -267,11 +358,6 @@ if len(all_input_diffs) > 0:
     fit_curve_report_path.parent.mkdir(parents=True, exist_ok=True)
     residual_plot_path.parent.mkdir(parents=True, exist_ok=True)
 
-    fit_curve_report_path.write_text(
-        json.dumps(fit_curve_payload, ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
-    print(f"\n拟合脚本 raw L1 曲线已保存: {fit_curve_report_path}")
     print("\n[FitCurve] step | raw_input_L1(avg) | raw_residual_output_L1(avg)")
     for step, input_value, output_value in zip(fit_steps, x_avg, y_avg):
         print(f"[FitCurve] {step:02d} | {input_value:.8f} | {output_value:.8f}")
@@ -340,6 +426,8 @@ if len(all_input_diffs) > 0:
     plt.title('4th order My Polynomial fitting')
     plt.tight_layout()
     plt.savefig(residual_plot_path)
+    write_json_atomic(fit_curve_report_path, fit_curve_payload)
+    print(f"\n拟合脚本 raw L1 曲线已保存: {fit_curve_report_path}")
 
 else:
     print("⚠️ 警告：特征采集失败。")

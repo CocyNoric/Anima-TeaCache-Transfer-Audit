@@ -120,44 +120,55 @@ A cache method may still be possible, but it should not be presented as a succes
 
 ## Scripts
 
+The repository has five standalone Python entry points. Their generation settings are exposed in each script's configuration block and are recorded in reports where applicable; the original experiment defaults were 30 inference steps, `864×1536`, CUDA bfloat16, and the shared negative prompt. Changing CFG, steps, dimensions, dtype, or device creates a different experiment and should not be compared directly with the historical CFG 1/4 figures. No entry point imports another project-root Python file.
+
 ### [`run.py`](run.py)
 
-Runs one baseline image generation and saves it as `outputs/output_<seed>_<num>.png`, for example `outputs/output_12123_1.png`.
-
-### [`capture_timestep_l1_signals.py`](capture_timestep_l1_signals.py)
-
-Runs one prompt and plots per-timestep relative-L1 curves for input, timestep, modulated input, final output, and block-stack residual signals. Each invocation writes the generated image, plot, and JSON report to `outputs/capture_timestep_l1_signals/<run_id>/`.
-
-### [`analyze_teacache_proxy_correlation.py`](analyze_teacache_proxy_correlation.py)
-
-Runs the batch proxy audit over `prompts.txt`, computes Pearson/Spearman/polyfit metrics, and saves the JSON summary, ranking chart, and scatter plots under a new `outputs/analyze_teacache_proxy_correlation/<run_id>/` directory.
-
-### [`coefficient.py`](coefficient.py)
-
-Earlier coefficient-fitting script modeled after TeaCache-style polynomial fitting. Each invocation writes `fit_report.json` and its residual plot to `outputs/coefficient/<run_id>/`. It is useful for comparison, but the later correlation audit shows why the fitted coefficients should not be interpreted as evidence of a reliable TeaCache proxy on this model.
+Minimal one-image baseline generation. It writes `outputs/output_<seed>_<num>.png` and intentionally has no run ID or JSON report.
 
 ### [`run_with_teacache.py`](run_with_teacache.py)
 
-Experimental TeaCache-style monkey patch for `CosmosTransformer3DModel.forward`. Main/plain images use `outputs/teacache_<on|off>_<seed>_<threshold>_<num>.png`; an off run always uses `0p000`. Normal-run reports are written directly to `outputs/run_with_teacache/runs/<run_id>/`, while sweep TeaCache and diffusion-signal reports are written to `outputs/run_with_teacache/sweeps/<run_id>/report/`. Sweep images and `threshold_sweep_summary.json` remain directly under the sweep run-ID directory. The script saves numeric JSON data but no longer generates Matplotlib plots. Keep it as an experiment, not as a validated acceleration path.
+Experimental TeaCache-style monkey patch for `CosmosTransformer3DModel.forward`. A normal run keeps the existing `outputs/teacache_<on|off>_<seed>_<threshold>_<num>.png` naming and writes reports directly under `outputs/run_with_teacache/runs/<run_id>/`; an off run uses `0p000`.
+
+In sweep mode the script first generates one TeaCache-disabled baseline, then generates deduplicated thresholds in ascending order with the same prompt and seed. Sweep PNGs and `threshold_sweep_summary.json` stay directly under `outputs/run_with_teacache/sweeps/<run_id>/`, while per-threshold TeaCache and diffusion-signal reports stay in its `report/` directory. `save_contact_sheet` optionally adds a baseline-first labeled horizontal comparison. Keep this as an experiment, not a validated acceleration path.
+
+### [`capture_timestep_l1_signals.py`](capture_timestep_l1_signals.py)
+
+Captures the same nine signals and plots equal-weight, per-generation/per-step relative-L1 means. Set `CONFIG["mode"]` to `"fixed"` for one configured prompt and seed without reading `prompts.txt`, or `"random"` for sampling prompts with replacement and random seeds; random count is any positive integer and defaults to 50. Fixed mode saves `generated_image.png`; random mode does not save generated images by default.
+
+### [`get_coefficient_and_analyze.py`](get_coefficient_and_analyze.py)
+
+Performs one GPU sampling pass over the selected prompts and derives all three analyses from aligned scalar transition rows: the configurable-degree TeaCache coefficient fit, seven-proxy/two-target Pearson/Spearman/poly/log-poly audit, and timestep-colored/within-step analysis. This replaces the former separate coefficient, correlation, and timestep-coloring scripts.
+
+### [`benchmark_teacache_quality.py`](benchmark_teacache_quality.py)
+
+Benchmarks TeaCache candidates against a once-per-case TeaCache-disabled baseline. It supports fixed or random prompt/seed sampling and one threshold or an ascending deduplicated sweep. Every candidate reuses the same prompt, negative prompt, seed, scheduler, steps, CFG, dimensions, and dtype, then records PSNR, Gaussian SSIM, AlexNet LPIPS, FULL/SKIP decisions, elapsed time, aggregate plots, and optional baseline-first comparison montages.
+
+The benchmark requires `torchmetrics[image]==1.8.2`. Its first run may download AlexNet weights for LPIPS; later runs use the local cache. Dependency or weight-download failures are written to `report/report.json` before the script terminates, and LPIPS is never silently omitted.
+
+The last three entry points use this layout; PNGs are directly under the run ID and JSON is isolated in `report/`:
+
+```text
+outputs/<script_stem>/<run_id>/
+├── *.png
+└── report/
+    └── report.json
+```
 
 ## Run examples
 
 ```bash
 .venv/Scripts/python.exe run.py
-```
-
-```bash
+.venv/Scripts/python.exe run_with_teacache.py
 .venv/Scripts/python.exe capture_timestep_l1_signals.py
-```
-
-```bash
-.venv/Scripts/python.exe analyze_teacache_proxy_correlation.py
+.venv/Scripts/python.exe get_coefficient_and_analyze.py
+.venv/Scripts/python.exe benchmark_teacache_quality.py
 ```
 
 ## Repository notes
 
-- New JSON reports record model and scheduler details, CFG, prompts, negative prompt, seeds, inference steps, dimensions, and relative artifact paths.
-- Historical generated artifacts are preserved under `outputs/legacy/`; new runs use the naming and run-ID layouts documented above.
-- `outputs/` is local generated data and is ignored by Git; the representative README image remains tracked under `assets/`.
+- JSON reports record model and scheduler details, CFG, prompts, negative prompt, seeds, inference steps, dimensions, relative artifact paths, progress, and failures.
+- The figures shown earlier are historical experimental results; this script consolidation did not rerun the GPU experiments at CFG 4.
+- Existing local generated artifacts are left untouched. `outputs/` is ignored by Git, and representative README images remain tracked under `assets/`.
 - `Anima-Base-v1.0-Diffusers/` should remain local-only because it contains model weights.
 - The project is an empirical negative-result report, not a production acceleration library.

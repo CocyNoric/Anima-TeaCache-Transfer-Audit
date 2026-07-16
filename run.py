@@ -46,7 +46,7 @@ print("vae:", pipe.components.get("vae"))
 """
 
 pipe = pipe.to(CONFIG["device"])
-print("模型已成功加载至 GPU")
+print(f"模型已成功加载至 {CONFIG['device']}")
 
 pipe.guider.guidance_scale = CONFIG["guidance_scale"]
 

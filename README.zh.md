@@ -120,44 +120,55 @@ TeaCache 需要的不只是事后可以被曲线拟合的数据。它的 cache �
 
 ## 脚本说明
 
+仓库最终保留 5 个独立 Python 入口。各脚本的生成参数都集中暴露在配置区，并在适用的 report 中记录实际值；原始实验默认使用 30 个推理步、`864×1536`、CUDA bfloat16 和同一条 negative prompt。修改 CFG、steps、尺寸、dtype 或 device 后属于不同实验，不应与历史 CFG 1/4 图表直接混为同一结果。各入口不会导入其他项目根目录 Python 文件。
+
 ### [`run.py`](run.py)
 
-执行一次基础图像生成，并按 `outputs/output_<seed>_<num>.png` 保存，例如 `outputs/output_12123_1.png`。
-
-### [`capture_timestep_l1_signals.py`](capture_timestep_l1_signals.py)
-
-对单个 prompt 采集逐 timestep relative-L1 曲线，包括 input、timestep、modulated input、最终 output 和 block-stack residual。每次运行将生成图片、曲线图和 JSON 报告写入 `outputs/capture_timestep_l1_signals/<run_id>/`。
-
-### [`analyze_teacache_proxy_correlation.py`](analyze_teacache_proxy_correlation.py)
-
-读取 `prompts.txt` 批量分析 proxy 与 target 的相关性，计算 Pearson、Spearman、多项式拟合 R²，并将 JSON 汇总、排名图和散点图保存到新建的 `outputs/analyze_teacache_proxy_correlation/<run_id>/` 目录。
-
-### [`coefficient.py`](coefficient.py)
-
-早期 TeaCache 风格多项式系数拟合脚本。每次运行将 `fit_report.json` 和 residual 图写入 `outputs/coefficient/<run_id>/`。它可作为对照，但后续相关性审计结果表明，这些系数不应被解读为该模型上存在可靠 TeaCache proxy 的证据。
+最小化的单图基础生成入口。它写入 `outputs/output_<seed>_<num>.png`，有意不引入 run ID 或 JSON report。
 
 ### [`run_with_teacache.py`](run_with_teacache.py)
 
-实验性的 `CosmosTransformer3DModel.forward` monkey patch。main/plain 图片使用 `outputs/teacache_<on|off>_<seed>_<threshold>_<num>.png`；关闭 TeaCache 时 threshold 固定为 `0p000`。普通运行的报告直接写入 `outputs/run_with_teacache/runs/<run_id>/`，sweep 的 TeaCache 与 diffusion-signal 报告写入 `outputs/run_with_teacache/sweeps/<run_id>/report/`；sweep 图片与 `threshold_sweep_summary.json` 继续直接放在 sweep run-ID 目录。该脚本保留数值 JSON 数据，但不再生成 Matplotlib 图。它应保留为实验脚本，而不是已经验证的加速方案。
+实验性的 `CosmosTransformer3DModel.forward` TeaCache monkey patch。普通运行保持现有 `outputs/teacache_<on|off>_<seed>_<threshold>_<num>.png` 命名，report 直接写入 `outputs/run_with_teacache/runs/<run_id>/`；关闭 TeaCache 时使用 `0p000`。
+
+Sweep 模式先生成一张 TeaCache-off baseline，再用相同 prompt 和 seed 按升序生成去重后的 threshold。Sweep PNG 与 `threshold_sweep_summary.json` 继续直接位于 `outputs/run_with_teacache/sweeps/<run_id>/`，逐 threshold TeaCache 与 diffusion-signal report 继续位于其中的 `report/`。`save_contact_sheet` 可额外生成 baseline 在最左侧、带文字表头的横向拼图。该入口仍是实验工具，不代表已经验证的加速方案。
+
+### [`capture_timestep_l1_signals.py`](capture_timestep_l1_signals.py)
+
+捕捉同一组 9 类信号，并绘制按 generation 等权聚合的逐 step relative-L1 均值。将 `CONFIG["mode"]` 设为 `"fixed"` 时，只使用配置中的单个 prompt 和 seed，完全不读取 `prompts.txt`；设为 `"random"` 时，从提示词文件有放回抽样并生成随机 seed，count 可为任意正整数，默认 50。Fixed 模式保存 `generated_image.png`，random 模式默认不保存每次生图结果。
+
+### [`get_coefficient_and_analyze.py`](get_coefficient_and_analyze.py)
+
+对选中的 prompts 只执行一次 GPU 采样，并从同一批对齐的 scalar transition rows 派生三组结果：可配置阶数的 TeaCache 多项式系数拟合、7 个 proxy × 2 个 target 的 Pearson/Spearman/poly/log-poly 审计，以及 timestep 着色和 within-step 分析。它替代原先分开的 coefficient、correlation 和 timestep-coloring 脚本。
+
+### [`benchmark_teacache_quality.py`](benchmark_teacache_quality.py)
+
+以每个 case 只生成一次的 TeaCache-off baseline 为基准，评估 TeaCache candidates。它支持 fixed/random prompt+seed 和 single/sweep threshold。每个 candidate 都复用完全相同的 prompt、negative prompt、seed、scheduler、steps、CFG、尺寸和 dtype，并记录 PSNR、Gaussian SSIM、AlexNet LPIPS、FULL/SKIP 决策、耗时、聚合图和可选的 baseline-first 横向拼图。
+
+质量评估依赖 `torchmetrics[image]==1.8.2`。LPIPS 第一次运行可能下载 AlexNet 权重，后续使用本地缓存；缺少依赖或下载失败时，脚本会先写入 failed `report/report.json` 再终止，绝不会静默漏掉 LPIPS。
+
+后 3 个入口统一使用以下目录；PNG 直接放在 run ID 根目录，JSON 单独放入 `report/`：
+
+```text
+outputs/<script_stem>/<run_id>/
+├── *.png
+└── report/
+    └── report.json
+```
 
 ## 运行示例
 
 ```bash
 .venv/Scripts/python.exe run.py
-```
-
-```bash
+.venv/Scripts/python.exe run_with_teacache.py
 .venv/Scripts/python.exe capture_timestep_l1_signals.py
-```
-
-```bash
-.venv/Scripts/python.exe analyze_teacache_proxy_correlation.py
+.venv/Scripts/python.exe get_coefficient_and_analyze.py
+.venv/Scripts/python.exe benchmark_teacache_quality.py
 ```
 
 ## 仓库说明
 
-- 新 JSON 报告会记录模型与 scheduler、CFG、正负提示词、seed、推理步数、尺寸以及相对 artifact 路径。
-- 历史生成物保留在 `outputs/legacy/`；新运行使用上文说明的命名与 run-ID 目录。
-- `outputs/` 是被 Git 忽略的本地生成数据；README 的代表图继续跟踪在 `assets/` 下。
+- JSON report 会记录模型与 scheduler、CFG、正负提示词、seed、推理步数、尺寸、相对 artifact 路径、进度与失败信息。
+- 上文图片是历史实验结果；本次脚本整合没有在 CFG 4 下重新运行 GPU 实验。
+- 现有本地生成物保持不动。`outputs/` 被 Git 忽略，README 的代表图继续跟踪在 `assets/` 下。
 - `Anima-Base-v1.0-Diffusers/` 包含模型权重，应保持本地-only。
 - 本项目是一个经验性负结果报告，不是生产可用的推理加速库。

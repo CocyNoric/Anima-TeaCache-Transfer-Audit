@@ -31,8 +31,10 @@ print("正在载入底层组件权重...")
 # 2. 显式加载底层组件，并指定推理精度。
 #    Anima 官方通常建议使用 bfloat16 或 float16。
 pipe.load_components(
+    pretrained_model_name_or_path=str(CONFIG["model_path"]),
     torch_dtype=CONFIG["torch_dtype"],
-    local_files_only=True)
+    local_files_only=True,
+)
 
 # 下面这段调试代码用于查看组件构成，默认保持注释状态。
 """

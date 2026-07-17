@@ -1531,7 +1531,11 @@ def main():
         checkpoint(report, report_path)
         log("Loading Anima ModularPipeline after metric preflight...")
         pipe = ModularPipeline.from_pretrained(str(CONFIG["model_path"]))
-        pipe.load_components(torch_dtype=model_dtype, local_files_only=True)
+        pipe.load_components(
+            pretrained_model_name_or_path=str(CONFIG["model_path"]),
+            torch_dtype=model_dtype,
+            local_files_only=True,
+        )
         pipe.guider.guidance_scale = CONFIG["guidance_scale"]
         if not math.isclose(
             float(pipe.guider.guidance_scale),

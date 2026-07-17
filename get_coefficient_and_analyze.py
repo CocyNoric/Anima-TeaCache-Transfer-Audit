@@ -1445,7 +1445,11 @@ def main(argv=None):
         write_json_atomic(report_path, report)
         log("Loading the local ModularPipeline...")
         pipe = ModularPipeline.from_pretrained(str(config["model_path"]))
-        pipe.load_components(torch_dtype=model_dtype, local_files_only=True)
+        pipe.load_components(
+            pretrained_model_name_or_path=str(config["model_path"]),
+            torch_dtype=model_dtype,
+            local_files_only=True,
+        )
         pipe.guider.guidance_scale = config["guidance_scale"]
         if not math.isclose(
             float(pipe.guider.guidance_scale),

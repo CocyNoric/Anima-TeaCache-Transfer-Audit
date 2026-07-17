@@ -1587,7 +1587,11 @@ def main():
     pipe = ModularPipeline.from_pretrained(MODEL_CONFIG["local_model_path"])
 
     print("正在载入底层组件权重...")
-    pipe.load_components(torch_dtype=MODEL_CONFIG["torch_dtype"], local_files_only=True)
+    pipe.load_components(
+        pretrained_model_name_or_path=str(MODEL_CONFIG["local_model_path"]),
+        torch_dtype=MODEL_CONFIG["torch_dtype"],
+        local_files_only=True,
+    )
 
     pipe.guider.guidance_scale = GENERATION_CONFIG["guidance_scale"]
     if not math.isclose(

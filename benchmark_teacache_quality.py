@@ -45,7 +45,7 @@ BENCHMARK_CONFIG.save_individual_images / save_comparison_montages
 '''
 SAMPLING_CONFIG = {
     "mode": "random",
-    "generation_count": 50,
+    "generation_count": 25,
     "fixed_prompt": (
         r"masterpiece, best quality, score_7, safe,very aesthetic, masterpiece, best quality, ultra-detailed,pale_skin,fair_skin, high contrast,huge filesize,hatsune miku,hiramado miku,kowareta sekai to utaenai miku,project sekai,vocaloid,1girl,absurdly long hair,baby's-breath,backlighting,bare shoulders,basil leaf,blue eyes,blue hair,blue theme,blurry,blurry background,bokeh,bouquet,closed mouth,daisy \(flower\),depth of field,detached sleeves,dot nose,double horizontal stripe,elbow gloves,eyelashes,falling petals,floating,floating hair,floating object,floating window,flower,gloves,gold trim,hair between eyes,hair ornament,hair ribbon,half-closed eyes,happy,head tilt,high collar,holding,holding bouquet,leaf,light particles,lily \(flower\),limited palette,long hair,neck ribbon,official alternate costume,official alternate hairstyle,olive,pale color,pastel colors,petals,ribbon,sidelocks,smile,solo,straight-on,straight hair,striped ribbon,twintails,upper body,very long hair,white flower,white gloves,white petals,white ribbon,white theme,wide sleeves,window,x hair ornament,yellow ribbon,yellow theme,dark,, (masterpiece, best quality, amazing quality, very aesthetic, extremely detailed, very detailed, absurdres, newest, highres, score_9, score_8,score_7,year2025),(anime screenshot:2),official art,Blurry up close,dynamic pose,dynamic angle, masterpiece, best, newest, absurdres, highres, highly detailed, quality, @Nyte Tyde, Motion Trail, Ghosting Effect, No lineart"
     ),
@@ -58,13 +58,17 @@ SAMPLING_CONFIG = {
 BENCHMARK_CONFIG = {
     "threshold_mode": "sweep",
     "single_threshold": 0.05,
-    "sweep_thresholds": [0.05, 0.06],
+    "sweep_thresholds": [
+    0.020, 0.025, 0.030, 0.035, 0.040, 0.045, 0.050,
+    0.055, 0.060, 0.065, 0.070, 0.075, 0.080, 0.085, 0.090,
+    0.095, 0.100, 0.150, 0.200
+    ],
     "teacache_coefficients": [
-        16.440769544691957,
-        -21.14123745515793,
-        13.006701290921894,
-        -1.6731977662609427,
-        0.08632681059623949,
+        5.384132316664225,
+        -11.928685653412527,
+        10.35436059683138,
+        -1.3839768671010075,
+        0.07568899807366443,
     ],
     "print_step_logs": False,
     "save_individual_images": True,

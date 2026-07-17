@@ -1,9 +1,7 @@
 # Anima TeaCache 迁移审计
 
-> **更新提示（2026年7月12日 20:00，UTC+8）**
->
-> 本文中的部分结论论证尚不充分，个别内容甚至可能存在事实性错误或逻辑谬误。随着相关信息和研究的不断更新，部分观点可能已经不再准确或适用。请读者审慎参考，并结合最新、可靠的资料进行独立核实。本文后续将根据新的证据和研究成果持续修订与更新。
-> 
+[English](README.md) | **简体中文**
+
 > 免责声明：本项目在 AI 辅助下完成；由于本人知识尚浅，结论可能存在不充分之处。
 
 ## 摘要
@@ -66,7 +64,7 @@ f(x) = 5.384132316664225 x^4
 
 ![按 target timestep 着色的 TeaCache proxy](assets/get_coefficient_and_analyze/20260716T073730669807Z/scatter_colored_by_timestep.png)
 
-因此，该多项式更擅长拟合全局去噪轨迹，却不能准确描述逐步缓存决策所依赖的前期映射关系。第四部分将进一步分析这一问题。
+因此，该多项式更擅长拟合中后期去噪轨迹，却不能准确描述逐步缓存决策所依赖的前期映射关系。第四部分将进一步分析这一问题。
 
 其他输入—输出相关性研究图片保留在 [`assets/get_coefficient_and_analyze/20260716T073730669807Z/`](assets/get_coefficient_and_analyze/20260716T073730669807Z/) 中，不在 README 内展示；如有需要，请直接前往该路径查看。
 
@@ -190,12 +188,24 @@ python get_coefficient_and_analyze.py
 python benchmark_teacache_quality.py
 ```
 
-## 致谢
-
-感谢 [TeaCache](https://github.com/ali-vilab/TeaCache) 作者公开论文与开源实现，为本项目的复现和迁移审计提供了基础。
-
-## 仓库说明
+## 七、仓库说明
 
 - JSON report 会记录模型与 scheduler、CFG、正负提示词、seed、推理步数、尺寸、相对 artifact 路径、进度与失败信息。
 - `Anima-Base-v1.0-Diffusers/` 包含模型权重，应保持本地-only。
 - 本项目是一个经验性负结果报告，不是生产可用的推理加速库。
+
+[CocyNoric/ComfyUI-Anima-TeaCache](https://github.com/CocyNoric/ComfyUI-Anima-TeaCache) 使用的是本研究早期拟合得到的系数。由于本仓库后续进行了重构并统一了研究流程，早期的拟合过程目前难以直接通过现有代码复现，但以下拟合系数依旧可用：
+
+```python
+[
+    16.440769544691957,
+    -21.14123745515793,
+    13.006701290921894,
+    -1.6731977662609427,
+    0.08632681059623949,
+]
+```
+
+## 八、致谢
+
+感谢 [TeaCache](https://github.com/ali-vilab/TeaCache) 作者公开论文与开源实现，为本项目的复现和迁移审计提供了基础。

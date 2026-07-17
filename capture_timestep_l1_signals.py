@@ -28,7 +28,7 @@ CONFIG = {
     "device": "cuda",
     "torch_dtype": torch.bfloat16,
     "num_inference_steps": 30,
-    "guidance_scale": 4.5,
+    "guidance_scale": 4.0,
     "width": 864,
     "height": 1536,
     "negative_prompt": "worst quality, low quality, score_1, score_2, score_3, artist name, blurry, jpeg artifacts, chromatic aberration",

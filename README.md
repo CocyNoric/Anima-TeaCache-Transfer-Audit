@@ -1,8 +1,6 @@
 # Anima TeaCache Transfer Audit
 
-> **Update Notice (July 12, 2026, 8:00 PM, UTC+8)**
->
-> Some conclusions presented in this article are not sufficiently supported, and certain statements may contain factual errors or logical fallacies. As new information and research continue to emerge, some views may no longer be accurate or applicable. Readers are encouraged to approach the content with caution and independently verify it against the latest reliable sources. This article will be revised and updated as new evidence and research become available.
+**English** | [简体中文](README.zh.md)
 
 > Disclaimer: This project was completed with AI assistance. Due to the author's limited knowledge, the conclusions may be insufficient or incomplete.
 
@@ -66,7 +64,7 @@ However, coloring the same samples by target timestep reveals that the relations
 
 ![TeaCache proxy colored by target timestep](assets/get_coefficient_and_analyze/20260716T073730669807Z/scatter_colored_by_timestep.png)
 
-The polynomial therefore captures the global denoising trajectory better than it captures the early-stage relationship needed for reliable per-step cache decisions. Section 4 examines this failure mode in more detail.
+The polynomial therefore captures the middle and late denoising trajectory better than it captures the early-stage relationship needed for reliable per-step cache decisions. Section 4 examines this failure mode in more detail.
 
 Additional input-output correlation figures are retained under [`assets/get_coefficient_and_analyze/20260716T073730669807Z/`](assets/get_coefficient_and_analyze/20260716T073730669807Z/). They are not displayed in this README; access that path directly if they are needed.
 
@@ -190,12 +188,24 @@ python get_coefficient_and_analyze.py
 python benchmark_teacache_quality.py
 ```
 
-## Acknowledgements
-
-Thanks to the authors of [TeaCache](https://github.com/ali-vilab/TeaCache) for publishing the paper and open-source implementation that made this reproduction and transfer audit possible.
-
-## Repository notes
+## 7. Repository notes
 
 - JSON reports record model and scheduler details, CFG, prompts, negative prompt, seeds, inference steps, dimensions, relative artifact paths, progress, and failures.
 - `Anima-Base-v1.0-Diffusers/` should remain local-only because it contains model weights.
 - The project is an empirical negative-result report, not a production acceleration library.
+
+The [CocyNoric/ComfyUI-Anima-TeaCache](https://github.com/CocyNoric/ComfyUI-Anima-TeaCache) integration uses coefficients fitted during an earlier stage of this research. Subsequent repository restructuring and consolidation of the research workflow make that earlier fitting process difficult to reproduce directly from the current codebase, but the fitted coefficients remain usable:
+
+```python
+[
+    16.440769544691957,
+    -21.14123745515793,
+    13.006701290921894,
+    -1.6731977662609427,
+    0.08632681059623949,
+]
+```
+
+## 8. Acknowledgements
+
+Thanks to the authors of [TeaCache](https://github.com/ali-vilab/TeaCache) for publishing the paper and open-source implementation that made this reproduction and transfer audit possible.

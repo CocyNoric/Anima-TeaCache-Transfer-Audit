@@ -60,7 +60,7 @@ GENERATION_CONFIG = {
 TEACACHE_CONFIG = {
     "enabled": True,
     "rel_l1_thresh": 0.05,
-    "coefficients": [16.440769544691957, -21.14123745515793, 13.006701290921894, -1.6731977662609427, 0.08632681059623949],
+    "coefficients": [5.384132316664225, -11.928685653412527, 10.35436059683138, -1.3839768671010075, 0.07568899807366443],
     # 是否逐步打印每次 transformer 调用的 TeaCache 决策。
     # 在 CFG / guider 带来多条件分支时，会额外打印 step 与 condition 编号。
     "print_step_logs": True,
@@ -70,8 +70,12 @@ TEACACHE_CONFIG = {
 # 因此能够反映真实的跳步行为，但总耗时会随阈值数量线性增长。
 # 默认关闭，需要时手动打开。
 THRESHOLD_SWEEP_CONFIG = {
-    "enabled": True,
-    "thresholds": [0.049, 0.05, 0.051, 0.052],
+    "enabled": False,
+    "thresholds": [
+    0.020, 0.025, 0.030, 0.035, 0.040, 0.045, 0.050,
+    0.055, 0.060, 0.065, 0.070, 0.075, 0.080, 0.085, 0.090,
+    0.095, 0.100, 0.150, 0.200
+    ],
     "print_step_logs": False,
     "print_detailed_summary": False,
     "save_images": True,

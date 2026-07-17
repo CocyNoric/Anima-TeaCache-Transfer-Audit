@@ -6,6 +6,11 @@ __pycache__/
 
 # 本地模型目录不入仓库，避免超大文件阻塞 push。
 Anima-Base-v1.0-Diffusers/
+examples/
+outputs/
+
+# 实验 JSON report 属于生成产物，不入仓库。
+*.json
 
 .idea/
 .vscode/

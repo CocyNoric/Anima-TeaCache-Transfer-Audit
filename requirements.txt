@@ -20,6 +20,7 @@ idna==3.18
 importlib_metadata==9.0.0
 Jinja2==3.1.6
 kiwisolver==1.5.0
+lightning-utilities==0.15.3
 markdown-it-py==4.2.0
 MarkupSafe==3.0.3
 matplotlib==3.11.0
@@ -38,6 +39,7 @@ regex==2026.6.28
 requests==2.34.2
 rich==15.0.0
 safetensors==0.8.0
+scipy==1.18.0
 sentencepiece==0.2.1
 setuptools==70.2.0
 shellingham==1.5.4
@@ -45,7 +47,9 @@ six==1.17.0
 sympy==1.14.0
 tokenizers==0.22.2
 torch==2.12.1+cu130
+torch_fidelity==0.4.0
 torchaudio==2.11.0+cu130
+torchmetrics==1.8.2
 torchvision==0.27.1+cu130
 tqdm==4.68.3
 transformers==5.13.0
